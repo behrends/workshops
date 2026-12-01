@@ -1,23 +1,42 @@
 # Tests mit KI-Agenten
 
-Nach einer Änderung kann ein KI-Agent wie Codex oder Claude Code (siehe
-[KI-Tools](01-ki-tools)) die vorhandenen Tests im Projekt ausführen. Ändert
+Nach einer Änderung kann ein KI-Agent wie Codex oder Claude Code
+die vorhandenen Tests im Projekt ausführen. Ändert
 sich ein Nutzerablauf, kann er zusätzlich die App auf einem Testgerät
 bedienen. Dafür braucht er Zugriff auf die Entwicklungswerkzeuge und ein
-überprüfbares Ziel. Was „richtig“ ist, ergibt sich aus der Anforderung, z. B.
-dass ein Zähler nach zwei Tippaktionen den Wert 2 anzeigt.
+überprüfbares Ziel. 
 
-Der Ablauf sieht dann so aus:
+Der Agent arbeitet dabei in einer **Feedback-Schleife** (engl. *feedback
+loop*): Er ändert den Code, prüft das Ergebnis mit Tests und am Gerät und
+wiederholt das, bis alle Prüfungen bestehen. Erst die Rückmeldung aus Tests
+und Gerät „schließt die Schleife“ (engl. *close the loop*). Ohne sie kann der
+Agent nur vermuten, ob seine Änderung funktioniert.
 
-1. Änderung umsetzen
-2. Passende Tests ausführen
-3. Geändertes UI-Verhalten am Gerät prüfen
-4. Bei einem Fehler einen Regressionstest ergänzen
-5. Fehler beheben und erneut testen
+```mermaid
+flowchart LR
+    A[Code ändern] --> B[Tests ausführen]
+    B --> H{UI geändert?}
+    H -->|ja| C[Am Gerät prüfen]
+    H -->|nein| D{Fehler?}
+    C --> D
+    D -->|nein| E[Fertig]
+    D -->|ja| G[Fehler beheben, ggf. Regressionstest]
+    G -->|erneut testen| B
+```
 
-## Mit den vorhandenen Tests anfangen
+Mit „Tests“ sind in dieser Schleife zwei Arten von Prüfungen gemeint:
 
-Alle vier Testing-Lektionen verwenden dieselbe Passwortregel. Nach einem
+- **Automatisierte Tests** aus den vorherigen Lektionen, also Unit-,
+  Komponenten- und End-to-End-Tests, z. B. mit Jest, JUnit, `flutter_test`,
+  Swift Testing oder Maestro. Der Agent führt sie mit den gewohnten Befehlen
+  aus.
+- **Prüfungen am Gerät**, bei denen der Agent die App selbst bedient, die
+  Oberfläche untersucht und weitere Fälle erkundet. Was er dabei findet,
+  sichern wir anschließend als wiederholbaren Test ab.
+
+## Vorhandene Tests ausführen
+
+Alle vier vorangegangenen Testing-Lektionen verwenden dieselbe Passwortregel. Nach einem
 Umbau der Prüffunktion soll `Passwor1` mit genau acht Zeichen gültig sein.
 `Passwo1` ist ein Zeichen zu kurz, `Password` fehlt die Ziffer. Diese drei
 Fälle sind bereits als Unit-Tests formuliert. Der Agent kann sie mit dem
@@ -51,6 +70,15 @@ einsetzen, mit denen wir die App bei der Entwicklung starten.
 
 Mit [Maestro MCP](https://docs.maestro.dev/get-started/maestro-mcp) kann der
 Agent die sichtbare Oberfläche untersuchen, tippen und einen Flow ausprobieren.
+Das ist dasselbe Maestro, mit dem wir in den vorherigen Lektionen die
+End-to-End-Tests geschrieben haben: Der MCP-Server gehört zur Maestro-CLI. Er
+wird einmal im Agenten eingerichtet, mit `maestro mcp` als Befehl. Die
+Maestro-Doku zeigt das für Claude Code, Codex und weitere Agenten. Danach führt
+der Agent über das MCP-Werkzeug `run` dieselben YAML-Schritte aus wie in
+unseren Flows, z. B. `tapOn` und `assertVisible`, oder startet vorhandene Flows
+aus `.maestro/`. Neue Flows schreibt er im selben YAML-Format, sie laufen danach
+auch ohne Agent mit `maestro test`.
+
 MCP steht für *Model Context Protocol*. Über diese Schnittstelle stellt ein
 Werkzeug dem Agenten Aktionen zur Verfügung. Ein *Skill* kann ihm erklären,
 wie er sie für eine bestimmte Aufgabe einsetzt.
@@ -61,28 +89,7 @@ plattformübergreifende UI-Automatisierung. [Argent](https://argent.swmansion.co
 unterstützt je nach Plattform auch die Diagnose über Logs, Netzwerkanfragen
 und Performance-Profile.
 
-## Übung am Zähler
-
-Die Zähler-App aus [Flutter](07-test-flutter#end-to-end-tests-mit-maestro)
-oder [SwiftUI](08-test-ios#end-to-end-tests-mit-maestro) ist auf dem
-Testgerät installiert. Maestro ist eingerichtet, für die interaktive
-Prüfung hat der Agent Zugriff auf ein Werkzeug zur Gerätebedienung.
-Der vorhandene Flow prüft einen Tipp auf „Erhöhen“. Was passiert beim
-zweiten Tipp?
-
-> Führe `maestro test .maestro/counter.yaml` aus. Starte die App anschließend
-> neu und prüfe, dass sie „Zähler: 0“ anzeigt. Tippe zweimal auf „Erhöhen“.
-> Nach dem ersten Tipp erwarte ich „Zähler: 1“, nach dem zweiten „Zähler: 2“.
-> Berichte, welche Werte du beobachtest. Falls der zweite Tipp fehlschlägt,
-> ergänze den bestehenden Flow um diesen Schritt und die Assertion für den
-> Wert 2. Führe den Test vor und nach der Korrektur aus.
-
-Ein erfolgreicher Tipp bestätigt zunächst die Bedienung. Erst die Assertion
-auf den angezeigten Wert prüft die Anforderung. Bei einer Abweichung helfen
-der tatsächliche Wert, ein Screenshot oder der relevante Logausschnitt,
-den Fehler nachzuvollziehen.
-
-### Gezielt weitere Fälle erkunden
+## Exploratives Testen
 
 Beim *explorativen Testen* wählt der Agent weitere Schritte anhand seiner
 Beobachtungen. Das Team gibt vor, welches Verhalten die App verspricht.
@@ -91,6 +98,11 @@ Beispiele für Aufträge im eigenen Projekt sind:
 - **Ungültige Eingabe.** Versuche, ein leeres Todo zu speichern. Prüfe, dass die Liste unverändert bleibt.
 - **Netzwerkfehler.** Unterbrich die Verbindung beim Laden der Wetterdaten. Prüfe, ob die App den Fehler anzeigt und ob „Erneut versuchen“ nach Wiederherstellung der Verbindung funktioniert, falls die App diese Aktion anbietet.
 - **Darstellung.** Stelle auf dem Testgerät eine größere Schrift ein und öffne das Formular. Prüfe anhand eines Screenshots, ob die Beschriftung lesbar und die Schaltfläche erreichbar bleibt.
+
+Ein erfolgreich ausgeführter Schritt bestätigt zunächst nur die Bedienung.
+Ob die Anforderung erfüllt ist, zeigt erst die Prüfung des Ergebnisses, etwa
+eines angezeigten Werts. Bei einer Abweichung helfen der tatsächliche Wert, ein
+Screenshot oder der relevante Logausschnitt, den Fehler nachzuvollziehen.
 
 ### Von der Exploration zum wiederholbaren Regressionstest
 
@@ -130,21 +142,31 @@ gehören Befund, App-Version und Gerätekonfiguration zusammen.
 ## Den Prüfauftrag im Projekt festhalten
 
 Für wiederkehrende Aufgaben können wir die passenden Testbefehle und
-Erwartungen in einer Projektdatei wie `AGENTS.md` festhalten. Ein Beispiel
-für die Flutter-Zähler-App:
+Erwartungen in einer Projektdatei wie `AGENTS.md` festhalten. Die Vorlage
+lässt sich an das eigene Projekt anpassen, die Befehle in spitzen Klammern
+stehen im jeweiligen Abschnitt der Testlektionen:
 
 ```markdown
 ## Tests
 
-- Führe nach Änderungen die betroffenen Unit- und Widget-Tests mit Flutter aus.
-  Für die Passwortregel verwende `flutter test test/password_test.dart`.
-- Ändert sich der Zähler, installiere den geänderten Build auf dem Testgerät
-  und führe `maestro test .maestro/counter.yaml` aus.
+- Führe nach Änderungen die betroffenen Unit- und Komponententests aus:
+  `<Testbefehl, z. B. npx jest --ci, ./gradlew test oder flutter test>`.
+- Die Kernabläufe der App sind als Maestro-Flows in `.maestro/` abgedeckt
+  und dienen als Regressionstests:
+  - Anmelden (`.maestro/login.yaml`)
+  - Eintrag anlegen und bearbeiten (`.maestro/create-entry.yaml`)
+  Ändert sich einer dieser Abläufe, installiere den geänderten Build auf dem
+  Testgerät und führe den passenden Flow aus.
 - Prüfe geänderte Nutzerabläufe auch interaktiv. Leite erwartete Ergebnisse
   aus der Anforderung ab und ergänze passende Negativ- und Grenzfälle.
 - Sichere entdeckte Fehler durch einen Test, der vor der Korrektur fehlschlägt.
 - Nenne geprüften Build, Testbefehle, Ergebnisse und offen gebliebene Prüfungen.
 ```
+
+Die Liste der Kernabläufe ist der wichtigste Teil: Sie sagt dem Agenten,
+welche Funktionen nach jeder Änderung weiter funktionieren müssen. So fallen
+**Regressionen** auf, also Fehler in Funktionen, die vorher schon
+funktioniert haben.
 
 ## Grenzen und Sicherheit
 
