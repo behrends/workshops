@@ -43,6 +43,18 @@ ESLint im Projekt ausführen:
 npx expo lint
 ```
 
+### Alternativen zu ESLint
+
+Neben ESLint gewinnen vor allem in größeren Projekten neuere, in Rust
+geschriebene Alternativen wegen ihrer deutlich höheren Geschwindigkeit an
+Bedeutung:
+
+- [Biome](https://biomejs.dev/) kombiniert Linter und Code-Formatter in einem
+  Tool (als Alternative zu ESLint und Prettier).
+- [Oxlint](https://oxc.rs/) (Teil des Oxc-Projekts) konzentriert sich auf sehr
+  schnelles Linting mit vielen eingebauten TypeScript- und React-Regeln und
+  lässt sich auch schrittweise neben ESLint einsetzen.
+
 ## Unit-Tests für Funktionen mit Jest
 
 Zunächst betrachten wir Unit-Tests für einzelne Funktionen 
