@@ -7,5 +7,6 @@ export default {
   '06-test-android': 'Tests mit Kotlin (Android und KMP)',
   '07-test-flutter': 'Tests mit Flutter',
   '08-test-ios': 'Tests mit Swift (iOS)',
-  '09-apk-erstellung': 'APK-Erstellung',
+  '09-test-ki-agenten': 'Tests mit KI-Agenten',
+  '10-apk-erstellung': 'APK-Erstellung',
 };
