@@ -5,9 +5,9 @@ import { Callout } from 'nextra/components'
 Wir betrachten hier verschiedene Arten von Tests:
 
 - Statische Analyse des Codes mit ESLint
-- Unit-Tests für einzelne JavaScript-/TypeScript-Funktionen 
+- Unit-Tests für einzelne JavaScript-/TypeScript-Funktionen
 - Tests für React Native UI-Komponenten
-- End-to-End-Tests für komplette App-Flows
+- End-to-End-Tests für komplette App-Abläufe
 
 Die verschiedenen Ebenen lassen sich als **Testpyramide** darstellen. Unten
 stehen schnelle Prüfungen, die oft laufen und viel Code abdecken. Nach oben
@@ -26,15 +26,15 @@ Compiler für statische Typisierung
 ## Statische Code-Analyse mit ESLint
 
 ESLint ist ein weit verbreitetes Tool zur statischen Code-Analyse in
-JavaScript- und TypeScript-Projekten. Es hilft, potenzielle Fehler,
-Stilprobleme und Best Practices im Code zu identifizieren.
+JavaScript- und TypeScript-Projekten. Es findet potenzielle Fehler sowie
+Stilprobleme und weist auf bewährte Schreibweisen hin.
 
-Expo-Projekte enthalten bereits eine ESLint-Konfiguration, womit 
-bereits viele Probleme im Code erkannt werden können:
+Expo-Projekte enthalten schon eine ESLint-Konfiguration, die viele Probleme
+erkennt:
 
 - ungenutzte Variablen und Funktionen
-- nicht erreichte Codeabschnitte
-- potenzielle Fehlerquellen (z. B. falsche Vergleiche) 
+- Code, der nie ausgeführt werden kann
+- potenzielle Fehlerquellen (z. B. falsche Vergleiche)
 - korrekte Nutzung von Hooks
 - allgemeine React/JSX-Regeln
 - usw.
@@ -47,9 +47,8 @@ npx expo lint
 
 ### Alternativen zu ESLint
 
-Neben ESLint gewinnen vor allem in größeren Projekten neuere, in Rust
-geschriebene Alternativen wegen ihrer deutlich höheren Geschwindigkeit an
-Bedeutung:
+Vor allem in größeren Projekten kommen zunehmend schnellere Alternativen zum
+Einsatz, die in Rust geschrieben sind:
 
 - [Biome](https://biomejs.dev/) kombiniert Linter und Code-Formatter in einem
   Tool (als Alternative zu ESLint und Prettier).
@@ -59,32 +58,30 @@ Bedeutung:
 
 ## Unit-Tests für Funktionen mit Jest
 
-Zunächst betrachten wir Unit-Tests für einzelne Funktionen 
+Zunächst betrachten wir Unit-Tests für einzelne Funktionen
 in JavaScript oder TypeScript.
 
 ### Jest installieren
 
-Anleitung für die Einrichtung von Unit-Tests mit Jest, siehe Abschnitt 
-**Installation and configuration** mit den Schritten 1-3:
-
-- https://docs.expo.dev/develop/unit-testing/
+Die Einrichtung beschreibt die
+[Expo-Dokumentation zu Unit-Tests](https://docs.expo.dev/develop/unit-testing/)
+im Abschnitt **Installation and configuration**, Schritte 1–3.
 
 ### Test erstellen
 
-Angenommen, wir haben eine (viel zu einfache!) Funktion für das Validieren 
-von Passwörtern (nur als Beispiel):
+Angenommen, wir haben eine (viel zu einfache!) Funktion für das Validieren
+von Passwörtern:
 
 ```typescript
 export function isValidPassword(input: string): boolean {
-  // Require at least 8 characters and one digit
+  // Require at least 8 characters and one ASCII digit (0-9)
   return input.length >= 8 && /\d/.test(input);
 }
 ```
 
-Die Regel ist bewusst einfach gehalten: `\d` erkennt in JavaScript nur die
-ASCII-Ziffern 0 bis 9.
+`\d` erkennt in JavaScript nur die ASCII-Ziffern 0 bis 9.
 
-Wenn diese Funktion in einer Datei `utils/password.ts` liegt, dann 
+Wenn diese Funktion in einer Datei `utils/password.ts` liegt, dann
 erstellen wir eine Test-Datei `utils/password.test.ts` mit folgendem Inhalt:
 
 ```typescript
@@ -104,9 +101,9 @@ genau acht Zeichen, `Passwo1` nur sieben. So fällt auch ein versehentliches
 `> 8` statt `>= 8` auf.
 
 Die Test-Datei kann in einem beliebigen Unterordner liegen, wobei oft ein
-Ordner namens `__tests__` verwendet wird. Solange die Dateien mit den Tests 
+Ordner namens `__tests__` verwendet wird. Solange die Dateien mit den Tests
 auf `.test.ts` enden, werden sie von Jest durch das `jest-expo`-Preset gefunden
-(siehe `package.json` nach der Installation). Die import-Pfade der zu testenden 
+(siehe `package.json` nach der Installation). Die Import-Pfade der zu testenden
 Funktion müssen entsprechend angepasst werden.
 
 Mit `describe` können auch mehrere Tests gruppiert werden:
@@ -140,19 +137,18 @@ npm test
 ```
 
 Mit dem Skript `jest --watchAll` aus der Expo-Anleitung startet Jest im
-Watch-Modus und führt die Tests einmal direkt aus und jedes Mal, wenn eine
-Datei geändert wird.
+Watch-Modus: Die Tests laufen einmal direkt und danach bei jeder Dateiänderung
+erneut.
 
 <Callout type="info">
 Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
-und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
-ob die generierten Tests auch wirklich sinnvoll sind.
+und passende Tests generieren. Ob die generierten Tests sinnvoll sind, muss
+man aber selbst prüfen.
 
-Noch ein Tipp: KI-Agenten wollen die Tests zur Überprüfung des generierten
-Codes oft selbst ausführen. Dazu bietet es sich an, den Watch-Modus von
-Jest im Test-Skript-Eintrag von `package.json` zu deaktivieren, denn 
-sonst blockiert der Watch-Modus den weiteren Ablauf. Dazu im Block `scripts`
-der `package.json` die Zeile `"test"` ersetzen und `"test:watch"` ergänzen:
+Noch ein Tipp: KI-Agenten führen die Tests oft selbst aus, um ihren Code zu
+prüfen. Der Watch-Modus würde sie dabei blockieren, weil `npm test` nicht
+endet. Deshalb im Block `scripts` der `package.json` die Zeile `"test"`
+ersetzen und `"test:watch"` ergänzen:
 
 ```json
 "test": "jest",
@@ -181,13 +177,13 @@ lassen sich React Native UI-Komponenten testen.
 
 ### React Native Testing Library installieren
 
-Siehe https://docs.expo.dev/develop/unit-testing/#install-react-native-testing-library
+Siehe [Expo-Dokumentation: Install React Native Testing Library](https://docs.expo.dev/develop/unit-testing/#install-react-native-testing-library).
 
 ```bash
 npx expo install @testing-library/react-native --dev
 ```
 
-Webseite von RNTL: https://oss.callstack.com/react-native-testing-library/
+Webseite von RNTL: [oss.callstack.com/react-native-testing-library](https://oss.callstack.com/react-native-testing-library/)
 
 ### Beispiel für einen Komponententest
 
@@ -234,34 +230,35 @@ describe('<Home />', () => {
 });
 ```
 
-`render` ist asynchron und muss mit `await` aufgerufen werden,
-deshalb ist auch die Testfunktion `async`. Gleiches gilt für `fireEvent` und `act`.
+`render` ist asynchron und muss mit `await` aufgerufen werden. Deshalb ist
+auch die Testfunktion `async`. Gleiches gilt für `fireEvent` und `act`.
 Über `screen` lassen sich anschließend Elemente abfragen, z. B. mit `getByText`.
 
 ### Test ausführen
 
 Da die UI-Komponententests mit Jest ausgeführt werden, können wir
-den gleichen Befehl wie bei den Unit-Tests verwenden: 
+den gleichen Befehl wie bei den Unit-Tests verwenden:
 
 ```bash
 npm test
 ```
 
 Mit RNTL lassen sich auch Interaktionen wie Button-Klicks und Eingaben
-testen. Siehe die Dokumentation für weitere Beispiele: 
-https://oss.callstack.com/react-native-testing-library/
+testen. Weitere Beispiele zeigt die
+[RNTL-Dokumentation](https://oss.callstack.com/react-native-testing-library/).
 
 
 ## End-to-End-Tests mit Maestro
 
-Maestro ist ein Open-Source-Testframework, mit dem komplette UI-Flows 
-bzw. End-to-End-Tests via Skripts automatisiert werden können. Es ist 
-plattformübergreifend und funktioniert mit nativen Android- und iOS-Apps, 
-Flutter, React Native und Webanwendungen: https://maestro.dev
+[Maestro](https://maestro.dev) ist ein Open-Source-Testframework, mit dem
+sich komplette App-Abläufe als End-to-End-Tests (E2E-Tests) automatisieren
+lassen. Die Tests heißen bei Maestro *Flows* und werden in YAML geschrieben.
+Maestro ist plattformübergreifend und funktioniert mit nativen Android- und
+iOS-Apps, Flutter, React Native und Webanwendungen.
 
 ### Maestro installieren
 
-Siehe https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli
+Siehe [Maestro CLI installieren](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli).
 
 Bei Bedarf Analytics deaktivieren:
 
@@ -271,18 +268,19 @@ export MAESTRO_CLI_NO_ANALYTICS=1
 
 ### Maestro nutzen
 
-Die zu testende App sollte auf einem Android-Gerät, im Android Emulator 
-oder iOS Simulator geöffnet sein.
+Die zu testende App sollte auf einem Android-Gerät, im Android-Emulator
+oder im iOS-Simulator geöffnet sein.
 
 <Callout>
 Hinweis: Sind mehrere Geräte, Emulatoren oder Simulatoren verbunden, nimmt
 Maestro ohne weitere Angabe eines davon. Mit der Option `--device` lässt sich
-das Zielgerät festlegen: `maestro --device DEVICE_ID test .maestro/first-flow.yaml`. Die Geräte-ID zeigt `adb devices` (Android) bzw.
-`xcrun simctl list devices booted` (iOS).
+das Zielgerät festlegen:
+`maestro --device DEVICE_ID test .maestro/first-flow.yaml`. Die Geräte-ID
+zeigt `adb devices` (Android) bzw. `xcrun simctl list devices booted` (iOS).
 </Callout>
 
-Für eine Todo-App, die in Expo Go läuft, könnte z. B. folgendes Skript 
-in einer Datei `.maestro/first-flow.yaml` erstellt werden:
+Für eine Todo-App in Expo Go sieht ein Flow in `.maestro/first-flow.yaml`
+z. B. so aus:
 
 ```yaml
 appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
@@ -296,15 +294,16 @@ appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
 ```
 
 Mit `appId` wird die App Expo Go angesteuert (unter iOS `host.exp.Exponent`,
-unter Android `host.exp.exponent`). Damit dieses Skript funktioniert,
+unter Android `host.exp.exponent`). Damit dieser Flow funktioniert,
 sollte die zu testende App bereits in Expo Go gestartet sein.
 
 `assertNotVisible` prüft, dass das Todo vorher noch nicht existiert. Ohne
-diese Zeile würde der Test ab dem zweiten Lauf auch dann bestehen, wenn das
-Anlegen gar nicht funktioniert, weil das Todo vom ersten Lauf noch sichtbar
-ist. Vor jedem weiteren Lauf muss das Todo deshalb wieder gelöscht werden.
+diese Zeile würde der Test ab dem zweiten Lauf auch dann erfolgreich
+durchlaufen, wenn das Anlegen gar nicht funktioniert, weil das Todo vom ersten
+Lauf noch sichtbar ist. Vor jedem weiteren Lauf muss das Todo deshalb wieder
+gelöscht werden.
 
-Es ist auch möglich, mit folgendem Skript Expo Go zu starten und die passende
+Es ist auch möglich, mit folgendem Flow Expo Go zu starten und die passende
 App in Expo Go zu laden:
 
 ```yaml
@@ -321,11 +320,10 @@ appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
 
 Die passende URL für `openLink` ist in der Ausgabe von `npx expo` zu sehen.
 
-Ausführung dieses Testskripts mit `maestro test .maestro/first-flow.yaml`.
+Ausgeführt wird der Flow mit `maestro test .maestro/first-flow.yaml`.
 Im Emulator/Simulator kann beobachtet werden, wie der UI-Test durchgeführt wird.
 
-Sollten mehrere Skripte im Ordner `.maestro` liegen, dann können alle mit
-diesem Befehl ausgeführt werden: `maestro test .maestro`
+Alle Flows im Ordner laufen mit `maestro test .maestro`.
 
 Im „continuous mode“ (`-c`) startet Maestro den Test automatisch neu, sobald
 die Flow-Datei gespeichert wird. Das ist praktisch beim Schreiben eines neuen
@@ -344,25 +342,29 @@ bleiben normale YAML-Dateien und laufen weiterhin mit `maestro test`.
 
 Maestro hat umfangreiche Befehle und Selektoren:
 
-- Befehle (_commands_): https://docs.maestro.dev/reference/commands-available
-- Selektoren (_selectors_): https://docs.maestro.dev/maestro-flows/flow-control-and-logic/how-to-use-selectors
+- [Befehle (_commands_)](https://docs.maestro.dev/reference/commands-available)
+- [Selektoren (_selectors_)](https://docs.maestro.dev/maestro-flows/flow-control-and-logic/how-to-use-selectors)
 
 ### Alternativen zu Maestro
 
-Appium (https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
+[Appium](https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
 Open-Source-Testframework für End-to-End-Tests.
 
-Für React Native gibt es mit Detox ein weiteres beliebtes Testframework: https://wix.github.io/Detox/
+Für React Native gibt es mit [Detox](https://wix.github.io/Detox/) ein
+weiteres beliebtes Testframework.
 
-Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile ist [e2e](https://e2e.com), das Agenten-Schritte mit deterministischen Tests kombiniert.
+Ein neueres, KI-gestütztes Open-Source-Tool für Web und Mobile ist
+[e2e](https://e2e.com): Es kombiniert Agenten-Schritte mit festen,
+wiederholbaren Testschritten.
 
 ## Weitere Testarten
 
-- Integrationstests für mehrere Komponenten/Funktionen
+- Integrationstests (prüfen mehrere Komponenten oder Funktionen zusammen)
 - Tests für Expo Router (Navigation)
-- API-/Service-Tests (Backend)
+- API-/Service-Tests (prüfen die Anbindung an das Backend)
 - Performance-Tests
-- Accessibility-Tests
+- Accessibility-Tests (prüfen z. B., ob Bedienelemente eine Beschriftung für
+  Screenreader haben)
 
 ## Tests in der CI (Continuous Integration)
 
@@ -377,17 +379,18 @@ und bei KI-generiertem Code.
 Üblich ist, schnelle Prüfungen bei jedem Pull Request laufen zu lassen:
 `npx expo lint`, die Typprüfung mit `npx tsc --noEmit` sowie Unit- und
 Komponententests mit `npx jest --ci`. (Mit dem Expo-Skript `jest --watchAll`
-würde `npm test` dort im Watch-Modus hängen bleiben, siehe oben.) Aufwändigere E2E-Tests, z. B. mit Maestro in der
-EAS-Cloud, laufen dagegen oft seltener, etwa vor einem Release.
+würde `npm test` dort im Watch-Modus hängen bleiben, siehe oben.)
+Aufwändigere E2E-Tests, z. B. mit Maestro in der EAS-Cloud, laufen dagegen
+oft seltener, etwa vor einem Release.
 
 ## Nützliche Links zu Lernressourcen
 
-- Allgemeine Infos zu Testing in React Native: https://reactnative.dev/docs/testing-overview
-- Integrationstests mit Expo Router: https://docs.expo.dev/router/reference/testing/
-- https://expo.dev/blog/how-to-build-a-solid-test-harness-for-expo-apps
-- Maestro-Tests in der EAS-Cloud: https://docs.expo.dev/eas/workflows/examples/e2e-tests/
+- [Testing in React Native (Überblick)](https://reactnative.dev/docs/testing-overview)
+- [Integrationstests mit Expo Router](https://docs.expo.dev/router/reference/testing/)
+- [Testumgebung für Expo-Apps aufbauen (Expo-Blog)](https://expo.dev/blog/how-to-build-a-solid-test-harness-for-expo-apps)
+- [Maestro-Tests in der EAS-Cloud](https://docs.expo.dev/eas/workflows/examples/e2e-tests/)
 
 <Callout type="info">
-Im Quellcode der DHBW Lörrach Campus App finden sich Beispiele für 
-verschiedene Testarten: https://github.com/DHBWLoerrach/campusapp
+Im [Quellcode der DHBW Lörrach Campus App](https://github.com/DHBWLoerrach/campusapp)
+finden sich Beispiele für verschiedene Testarten.
 </Callout>

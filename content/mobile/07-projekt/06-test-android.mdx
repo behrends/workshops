@@ -10,13 +10,12 @@ Am Ende folgen die Besonderheiten für Kotlin Multiplatform (KMP).
 - Statische Analyse des Codes mit Android Lint
 - Unit-Tests für einzelne Kotlin-Funktionen
 - Tests für Compose-UI-Komponenten
-- End-to-End-Tests für komplette App-Flows
+- End-to-End-Tests für komplette App-Abläufe
 
 ## Statische Code-Analyse mit Android Lint
 
-In Android Studio gibt es eingebaute Tools für die statische Code-Analyse,
-z. B. Lint-Checks, die potenzielle Probleme im Code erkennen können. Diese 
-können mit _Code &rarr; Inspect Code..._ ausgeführt werden.
+Android Studio prüft den Code mit Android Lint auf typische Probleme. Die
+Prüfung startet man über _Code &rarr; Inspect Code..._
 
 Android Lint lässt sich auch im Terminal ausführen (unter Windows `gradlew.bat`
 statt `./gradlew`, das gilt auch für alle weiteren Befehle auf dieser Seite):
@@ -25,15 +24,16 @@ statt `./gradlew`, das gilt auch für alle weiteren Befehle auf dieser Seite):
 ./gradlew lint
 ```
 
-Den Bericht findet man anschließend unter `app/build/reports/`.
-Weitere Infos: https://developer.android.com/studio/write/lint
+Den Bericht findet man anschließend unter `app/build/reports/`. Weitere
+Infos stehen in der [Android-Dokumentation zu Lint](https://developer.android.com/studio/write/lint).
 
 ### Ergänzungen zu Android Lint
 
 Für Kotlin gibt es außerdem eigene Tools, die man gut zusammen mit
 Android Lint nutzen kann:
 
-- [Detekt](https://detekt.dev/) findet Code-Smells und zu komplexen Code.
+- [Detekt](https://detekt.dev/) findet problematische Muster (*Code-Smells*)
+  und zu komplexen Code.
 - [Ktlint](https://ktlint.github.io/) prüft und korrigiert die Formatierung
   nach dem offiziellen Kotlin-Stil.
 
@@ -107,18 +107,18 @@ ausgeführt:
 
 <Callout type="info">
 Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
-und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
-ob die generierten Tests auch wirklich sinnvoll sind.
+und passende Tests generieren. Ob die generierten Tests sinnvoll sind, muss
+man aber selbst prüfen.
 
 Anders als das Expo-Skript `jest --watchAll` läuft `./gradlew test` nicht im
-Watch-Modus, sondern endet nach dem Testlauf. Den Umweg über ein eigenes Watch-Skript
-wie bei Jest braucht man hier also nicht.
+Watch-Modus, sondern endet nach dem Testlauf. Den Umweg über ein eigenes
+Watch-Skript wie bei Jest braucht man hier also nicht.
 </Callout>
 
 ### Alternativen zu JUnit
 
-[Kotest](https://kotest.io/) ist ein modernes Test-Framework speziell für
-Kotlin mit zusätzlichen Funktionalitäten, z. B. verschiedenen Schreibstilen
+[Kotest](https://kotest.io/) ist ein modernes Testframework speziell für
+Kotlin mit zusätzlichen Funktionen, z. B. verschiedenen Schreibstilen
 für Tests und eigenen Assertions.
 
 ## Tests für UI-Komponenten mit Compose
@@ -193,24 +193,25 @@ Das Beispiel verwendet die aktuelle Test-API aus dem Paket `junit4.v2`. Die
 ältere Funktion `androidx.compose.ui.test.junit4.createComposeRule` ist in
 neueren Compose-Versionen als veraltet markiert. In älteren Projekten gibt es
 das Paket `v2` noch nicht. Dann muss die Compose-BOM in
-`gradle/libs.versions.toml` aktualisiert werden. Neue Compose-Versionen
-brauchen ggf. auch ein neueres Android-Gradle-Plugin und eine neuere
-Gradle-Version, die Fehlermeldung beim Build nennt die nötige Version.
+`gradle/libs.versions.toml` aktualisiert werden. Aktuelle Compose-Versionen
+brauchen ggf. auch ein neueres Android-Gradle-Plugin und eine passende
+Gradle-Version. Die Fehlermeldung beim Build nennt die nötige Version.
 </Callout>
 
 ### Test ausführen
 
 Tests im Ordner `androidTest` sind sogenannte _instrumentierte Tests_ und
 laufen auf einem Emulator oder Gerät. Vorher also einen Emulator starten
-oder ein Gerät anschließen. Ausführen in Android Studio wie oben oder im Terminal:
+oder ein Gerät anschließen. Ausführen in Android Studio wie oben oder im
+Terminal:
 
 ```bash
 ./gradlew connectedAndroidTest
 ```
 
 Mit Compose lassen sich auch Interaktionen wie Klicks (`performClick`) und
-Eingaben (`performTextInput`) testen. Siehe die Dokumentation für weitere
-Beispiele: https://developer.android.com/develop/ui/compose/testing
+Eingaben (`performTextInput`) testen. Weitere Beispiele zeigt die
+[Compose-Dokumentation zum Testen](https://developer.android.com/develop/ui/compose/testing).
 
 <Callout type="info">
 Mit [Robolectric](https://robolectric.org/) lassen sich Compose-Tests auch
@@ -220,20 +221,23 @@ aber ein echtes Gerät nicht vollständig nach.
 
 ## End-to-End-Tests mit Maestro
 
-Allgemeine Informationen und Installation siehe [Tests mit React Native](05-test-react-native#end-to-end-tests-mit-maestro).
+Allgemeine Informationen und Installation siehe
+[Tests mit React Native](05-test-react-native#end-to-end-tests-mit-maestro).
 
 ### Maestro nutzen
 
-Die zu testende App sollte auf einem Android-Gerät oder im Android Emulator
+Die zu testende App sollte auf einem Android-Gerät oder im Android-Emulator
 installiert sein.
 
 <Callout>
 Hinweis: Sind mehrere Geräte, Emulatoren oder Simulatoren verbunden, nimmt
 Maestro ohne weitere Angabe eines davon. Mit der Option `--device` lässt sich
-das Zielgerät festlegen: `maestro --device DEVICE_ID test .maestro/first-flow.yaml`. Die Geräte-ID zeigt `adb devices`.
+das Zielgerät festlegen:
+`maestro --device DEVICE_ID test .maestro/first-flow.yaml`. Die Geräte-ID
+zeigt `adb devices`.
 </Callout>
 
-Maestro-Skripte werden üblicherweise in einem Ordner `.maestro` im
+Maestro-Flows werden üblicherweise in einem Ordner `.maestro` im
 Projektordner abgelegt, z. B. in `.maestro/first-flow.yaml`:
 
 ```yaml
@@ -255,7 +259,7 @@ appId: com.example.todosandroid2025
 Ausführen mit `maestro test .maestro/first-flow.yaml`.
 Im Emulator kann beobachtet werden, wie der UI-Test durchgeführt wird.
 
-Alle Skripte im Ordner werden mit `maestro test .maestro` ausgeführt. Mit
+Alle Flows im Ordner werden mit `maestro test .maestro` ausgeführt. Mit
 `maestro test -c .maestro/first-flow.yaml` startet Maestro den Test automatisch
 neu, sobald die Flow-Datei gespeichert wird („continuous mode“). Änderungen am
 App-Code lösen keinen neuen Lauf aus. Links zu Befehlen und Selektoren siehe
@@ -263,24 +267,26 @@ App-Code lösen keinen neuen Lauf aus. Links zu Befehlen und Selektoren siehe
 
 ### Alternativen zu Maestro
 
-Appium (https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
+[Appium](https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
 Open-Source-Testframework für End-to-End-Tests.
 
-Android hat verschiedene eigene Ansätze (Espresso, UI Automator u. a.), 
-siehe https://developer.android.com/training/testing.
+Android hat verschiedene eigene Ansätze (Espresso, UI Automator u. a.), siehe
+[Testen in der Android-Dokumentation](https://developer.android.com/training/testing).
 
-Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile (inkl.
-Android) ist [e2e](https://e2e.com), das Agenten-Schritte mit
-deterministischen Tests kombiniert.
+Ein neueres, KI-gestütztes Open-Source-Tool für Web und Mobile (inkl.
+Android) ist [e2e](https://e2e.com): Es kombiniert Agenten-Schritte mit festen,
+wiederholbaren Testschritten.
 
 ## Weitere Testarten
 
-- Integrationstests für mehrere Komponenten/Funktionen
+- Integrationstests (prüfen mehrere Komponenten oder Funktionen zusammen)
 - Tests für die Navigation (Navigation Compose)
-- Screenshot-Tests, die Darstellungsfehler der UI erkennen
-- API-/Service-Tests (Backend)
+- Screenshot-Tests (vergleichen die Oberfläche mit Referenzbildern, um
+  Darstellungsfehler zu erkennen)
+- API-/Service-Tests (prüfen die Anbindung an das Backend)
 - Performance-Tests (z. B. mit Macrobenchmark)
-- Accessibility-Tests
+- Accessibility-Tests (prüfen z. B., ob Bedienelemente eine Beschriftung für
+  Screenreader haben)
 
 ## Tests in der CI (Continuous Integration)
 
@@ -317,11 +323,11 @@ import kotlin.test.assertTrue
 ### UI-Tests
 
 Compose Multiplatform verwendet statt `createComposeRule()` die Funktion
-`runComposeUiTest` aus dem Paket `androidx.compose.ui.test.v2`. Dafür muss in `shared/build.gradle.kts` unter
-`commonTest.dependencies` die Bibliothek `org.jetbrains.compose.ui:ui-test`
-eingetragen werden, und zwar in derselben Version wie die übrigen
-Compose-Bibliotheken (Eintrag `composeMultiplatform` in
-`gradle/libs.versions.toml`). Der Button-Test von oben sieht dann so aus:
+`runComposeUiTest` aus dem Paket `androidx.compose.ui.test.v2`. Dafür muss in
+`shared/build.gradle.kts` unter `commonTest.dependencies` die Bibliothek
+`org.jetbrains.compose.ui:ui-test` eingetragen werden, und zwar in derselben
+Version wie die übrigen Compose-Bibliotheken (Eintrag `composeMultiplatform`
+in `gradle/libs.versions.toml`). Der Button-Test von oben sieht dann so aus:
 
 ```kotlin
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -368,14 +374,14 @@ Android Lint läuft nur für das Android-Target. Detekt und Ktlint prüfen den
 gesamten Kotlin-Code, auch den für iOS.
 
 Maestro funktioniert genauso, unter Android mit der `applicationId` und unter
-iOS mit der Bundle-ID aus dem Projekt `iosApp`. Unter iOS geht das nur im
+iOS mit der Bundle-ID aus dem Projekt `iosApp`. Unter iOS geht das lokal nur im
 Simulator.
 
 Weitere Infos:
 
-- KMP-Tests: https://kotlinlang.org/docs/multiplatform/multiplatform-run-tests.html
-- Compose-Multiplatform-UI-Tests: https://kotlinlang.org/docs/multiplatform/compose-test.html
-- Alle Assertions von `kotlin.test`: https://kotlinlang.org/api/core/kotlin-test/
+- [KMP-Tests](https://kotlinlang.org/docs/multiplatform/multiplatform-run-tests.html)
+- [Compose-Multiplatform-UI-Tests](https://kotlinlang.org/docs/multiplatform/compose-test.html)
+- [Alle Assertions von `kotlin.test`](https://kotlinlang.org/api/core/kotlin-test/)
 
 Eine offizielle KMP-Beispiel-App mit umfangreichen Tests gibt es bisher
 nicht. Für die Konzepte ist „Now in Android“ (siehe unten) trotzdem ein gutes
@@ -383,16 +389,15 @@ Vorbild, auch wenn es eine reine Android-App ist.
 
 ## Nützliche Links zu Lernressourcen
 
-- Überblick zu Testarten in der Android-Dokumentation: 
-  https://developer.android.com/training/testing
-- Teststrategien: https://developer.android.com/training/testing/fundamentals/strategies
-- Tests im Terminal ausführen: https://developer.android.com/studio/test/command-line
-- Codelab zum Testen mit Compose: https://developer.android.com/codelabs/jetpack-compose-testing
+- [Überblick zu Testarten in der Android-Dokumentation](https://developer.android.com/training/testing)
+- [Teststrategien](https://developer.android.com/training/testing/fundamentals/strategies)
+- [Tests im Terminal ausführen](https://developer.android.com/studio/test/command-line)
+- [Codelab zum Testen mit Compose](https://developer.android.com/codelabs/jetpack-compose-testing)
 
 <Callout type="info">
-Google pflegt mit „Now in Android“ eine offizielle Beispiel-App, an der man
-sich gut orientieren kann. Sie enthält auch Beispiele für verschiedene
-Testarten (Unit-, UI- und Screenshot-Tests): https://github.com/android/nowinandroid
+Google pflegt mit [„Now in Android“](https://github.com/android/nowinandroid)
+eine offizielle Beispiel-App, an der man sich gut orientieren kann. Sie enthält
+auch Beispiele für verschiedene Testarten (Unit-, UI- und Screenshot-Tests).
 
 Die App hat mehrere Build-Varianten. Die Tests werden deshalb mit
 `./gradlew testDemoDebug` bzw. `./gradlew connectedDemoDebugAndroidTest`

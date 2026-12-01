@@ -6,7 +6,8 @@ Die verschiedenen Testarten und die Testpyramide sind auf der Seite
 [Tests mit React Native](05-test-react-native) beschrieben. Hier zeigen wir,
 wie das bei nativen iOS-Apps mit Swift und SwiftUI aussieht:
 
-- Compiler-Diagnosen beim Bauen und statische Analyse mit SwiftLint
+- Fehler und Warnungen des Compilers beim Bauen und statische Analyse mit
+  SwiftLint
 - Unit-Tests für Swift-Code mit Swift Testing
 - UI-Tests für SwiftUI mit XCTest und XCUIAutomation
 - End-to-End-Tests für ganze App-Abläufe mit XCTest oder Maestro
@@ -31,8 +32,8 @@ swiftlint lint
 
 [swift-format](https://github.com/swiftlang/swift-format) gehört zur
 Swift-Toolchain und ist mit Xcode bereits installiert. Es formatiert Code
-einheitlich und prüft mit `swift format lint -r .` auch einige Stilregeln. Viele
-Projekte nutzen es zusammen mit SwiftLint.
+einheitlich und prüft mit `swift format lint -r .` auch einige Stilregeln.
+Viele Projekte nutzen es zusammen mit SwiftLint.
 
 ## Unit-Tests für Funktionen mit Swift Testing
 
@@ -47,7 +48,7 @@ weiterlaufen.
 ### Test erstellen
 
 In `Password.swift` im App-Target steht dieselbe vereinfachte Regel wie in
-den anderen Lektionen. Das Passwort braucht mindestens acht Zeichen und eine
+den anderen Testseiten. Das Passwort braucht mindestens acht Zeichen und eine
 Ziffer.
 
 ```swift
@@ -62,7 +63,7 @@ Die Regel prüft bewusst nur die ASCII-Ziffern 0 bis 9, deshalb steht
 arabisch-indische Ziffer ١ akzeptieren.
 
 Neue App-Projekte in Xcode verwenden `MainActor` als Standard-Isolation.
-Damit wäre auch diese Funktion an den Main Thread gebunden, und der Aufruf
+Damit wäre auch diese Funktion an den Hauptthread gebunden, und der Aufruf
 aus den Tests würde eine Warnung oder einen Compilerfehler erzeugen.
 `nonisolated` hebt das für die Funktion auf. Das passt hier, weil sie nur
 einen Wert berechnet und nicht auf die Oberfläche zugreift.
@@ -103,8 +104,8 @@ nutzen noch XCTest. Für UI-Tests ist XCTest weiterhin nötig (siehe unten).
 Ein XCTest-UI-Test startet die App im Simulator oder auf einem Gerät und
 bedient sie über XCUIAutomation. So lässt sich eine einzelne Ansicht prüfen
 oder ein Ablauf über mehrere Ansichten testen. Berechnungen und andere
-Logik einer Ansicht lassen sich in Swift-Code auslagern und als Unit-Test
-prüfen.
+Logik einer Ansicht lassen sich in eine eigene Funktion oder ein ViewModel
+auslagern und als Unit-Test prüfen.
 
 Anders als bei React Native, Compose und Flutter gibt es für SwiftUI keine
 offizielle API, mit der sich eine einzelne Komponente ohne laufende App
@@ -176,8 +177,8 @@ Symbol links neben einer Testfunktion lässt sie sich einzeln ausführen.
 sind. Die Ergebnisse stehen im Test- und im Report-Navigator.
 
 Im Terminal zeigt `-showdestinations` die verfügbaren Simulatoren für das
-Scheme an. Projektdatei und Scheme heißen im eigenen Projekt ggf. anders,
-und statt `SIMULATOR_ID` kommt die ID eines der angezeigten Simulatoren hinein.
+Scheme an. Projektdatei und Scheme heißen im eigenen Projekt ggf. anders. Für
+`SIMULATOR_ID` wird die ID eines der angezeigten Simulatoren eingesetzt.
 
 ```bash
 xcodebuild -project CounterApp.xcodeproj -scheme CounterApp -showdestinations
@@ -185,13 +186,13 @@ xcodebuild -project CounterApp.xcodeproj -scheme CounterApp \
   -destination 'platform=iOS Simulator,id=SIMULATOR_ID' test
 ```
 
-Mit `-only-testing:CounterAppTests` laufen nur die Unit-Tests. Auch hier
-steht im eigenen Projekt der Name des eigenen Unit-Test-Targets.
+Mit `-only-testing:CounterAppTests` laufen nur die Unit-Tests. Im eigenen
+Projekt steht dort der Name des Unit-Test-Targets.
 
 <Callout type="info">
 Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
-und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
-ob die generierten Tests auch wirklich sinnvoll sind.
+und passende Tests generieren. Ob die generierten Tests sinnvoll sind, muss
+man aber selbst prüfen.
 
 `xcodebuild test` endet nach dem Testlauf. KI-Agenten können die Tests
 deshalb über den Befehl oben direkt selbst ausführen.
@@ -201,16 +202,16 @@ deshalb über den Befehl oben direkt selbst ausführen.
 
 Längere Abläufe lassen sich ebenfalls als XCTest-UI-Tests schreiben, die
 z. B. einen Eintrag erstellen, zur Liste zurückkehren und dort den neuen
-Eintrag prüfen. Maestro ist eine Alternative, wenn solche Abläufe in YAML
-beschrieben werden sollen oder dasselbe Werkzeug auch für Android genutzt
-werden soll. Zur Installation siehe die
+Eintrag prüfen. Maestro ist eine Alternative, wenn wir solche Abläufe lieber
+in YAML beschreiben oder dasselbe Werkzeug auch für Android nutzen wollen.
+Zur Installation siehe die
 [Maestro-Einführung für React Native](05-test-react-native#end-to-end-tests-mit-maestro).
 
 <Callout>
-Hinweis: Sind mehrere Geräte, Emulatoren oder Simulatoren verbunden, nimmt
-Maestro ohne weitere Angabe eines davon. Mit der Option `--device` lässt sich
-das Zielgerät festlegen: `maestro --device SIMULATOR_ID test .maestro/counter.yaml`. Die ID zeigt
-`xcrun simctl list devices booted`.
+Hinweis: Sind mehrere iOS-Simulatoren gestartet, nimmt Maestro ohne weitere
+Angabe einen davon. Mit der Option `--device` lässt sich der Ziel-Simulator
+festlegen: `maestro --device SIMULATOR_ID test .maestro/counter.yaml`. Die ID
+zeigt `xcrun simctl list devices booted`.
 </Callout>
 
 Maestro läuft unter iOS lokal nur im Simulator, nicht auf einem echten
@@ -235,22 +236,23 @@ maestro test .maestro/counter.yaml
 
 ### Alternativen zu Maestro
 
-Appium (https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
+[Appium](https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
 Open-Source-Testframework für End-to-End-Tests, auch für iOS.
 
-Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile ist
-[e2e](https://e2e.com), das Agenten-Schritte mit deterministischen Tests
-kombiniert.
+Ein neueres, KI-gestütztes Open-Source-Tool für Web und Mobile ist
+[e2e](https://e2e.com): Es kombiniert Agenten-Schritte mit festen,
+wiederholbaren Testschritten.
 
 ## Weitere Testarten
 
-- **Integrationstests** prüfen mehrere Swift-Bausteine zusammen, etwa ein
-  ViewModel mit einem Repository, das Testdaten liefert.
-- **Snapshot-Tests** vergleichen eine Ansicht mit einem Referenzbild, um
-  Darstellungsänderungen zu erkennen.
-- API-/Service-Tests (Backend)
-- **Performance-Tests** mit XCTest messen, ob Code langsamer wird.
-- **Accessibility-Tests** können ausgewählte Ansichten auf Probleme prüfen.
+- Integrationstests (prüfen mehrere Swift-Bausteine zusammen, etwa ein
+  ViewModel mit einem Repository, das Testdaten liefert)
+- Snapshot-Tests (vergleichen eine Ansicht mit einem Referenzbild, um
+  Darstellungsänderungen zu erkennen)
+- API-/Service-Tests (prüfen die Anbindung an das Backend)
+- Performance-Tests (messen mit XCTest, ob Code langsamer wird)
+- Accessibility-Tests (prüfen z. B. mit `performAccessibilityAudit()`, ob
+  Beschriftungen fehlen oder Kontraste zu schwach sind)
 
 ## Tests in der CI (Continuous Integration)
 

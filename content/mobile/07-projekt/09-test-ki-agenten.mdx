@@ -1,10 +1,12 @@
+import { Callout } from 'nextra/components'
+
 # Tests mit KI-Agenten
 
-Nach einer Änderung kann ein KI-Agent wie Codex oder Claude Code
-die vorhandenen Tests im Projekt ausführen. Ändert
-sich ein Nutzerablauf, kann er zusätzlich die App auf einem Testgerät
-bedienen. Dafür braucht er Zugriff auf die Entwicklungswerkzeuge und ein
-überprüfbares Ziel.
+Nach einer Änderung kann ein KI-Agent wie Codex oder Claude Code die
+vorhandenen Tests im Projekt ausführen. Ändert sich etwas an der Oberfläche
+oder an der Bedienung, kann er zusätzlich die App auf einem Testgerät
+bedienen. Dafür braucht er Zugriff auf die Entwicklungswerkzeuge und eine
+klare Vorgabe, was am Ende funktionieren soll.
 
 Der Agent arbeitet dabei in einer **Feedback-Schleife** (engl. *feedback
 loop*): Er ändert den Code, prüft das Ergebnis mit Tests und am Gerät und
@@ -26,36 +28,43 @@ flowchart LR
 
 Mit „Tests“ sind in dieser Schleife zwei Arten von Prüfungen gemeint:
 
-- **Automatisierte Tests** aus den vorherigen Lektionen, also Unit-,
-  Komponenten- und End-to-End-Tests, z. B. mit Jest, JUnit, `flutter_test`,
-  Swift Testing oder Maestro. Der Agent führt sie mit den gewohnten Befehlen
-  aus.
+- **Automatisierte Prüfungen** aus den vorherigen Testseiten, also
+  Typprüfung, Linter, Formatter sowie Unit-, Komponenten- und
+  End-to-End-Tests (z. B. mit Jest, JUnit, `flutter_test`, Swift Testing oder
+  Maestro). Der Agent führt sie mit den gewohnten Befehlen aus.
 - **Prüfungen am Gerät**, bei denen der Agent die App selbst bedient, die
   Oberfläche untersucht und weitere Fälle erkundet. Was er dabei findet,
   sichern wir anschließend als wiederholbaren Test ab.
 
 ## Vorhandene Tests ausführen
 
-Alle vier vorherigen Testlektionen verwenden dieselbe Passwortregel. Nach einem
-Umbau der Prüffunktion soll `Passwor1` mit genau acht Zeichen gültig sein.
-`Passwo1` ist ein Zeichen zu kurz, `Password` fehlt die Ziffer. Diese drei
-Fälle sind bereits als Unit-Tests formuliert. Der Agent kann sie mit dem
-Testbefehl des jeweiligen Projekts prüfen.
+Alle vier vorherigen Testseiten verwenden dieselbe Passwortregel. Baut der
+Agent die Funktion `isValidPassword` um, muss `Passwor1` mit genau acht
+Zeichen weiterhin gültig sein. `Passwo1` ist ein Zeichen zu kurz, `Password`
+fehlt die Ziffer. Für diese drei Fälle gibt es schon Unit-Tests. Der Agent
+kann sie mit dem Testbefehl des jeweiligen Projekts ausführen.
 
 | Projekt | Vorhandene Tests ausführen |
 | --- | --- |
 | [React Native mit Expo](05-test-react-native#test-ausführen) | `npx jest --ci` führt die Jest-Tests einmalig aus. |
 | [Kotlin für Android](06-test-android#test-ausführen) und [KMP](06-test-android#tests-ausführen) | `./gradlew test` startet die lokalen Android-Tests. Im KMP-Projekt laufen die gemeinsamen Tests lokal mit `./gradlew :shared:testAndroidHostTest`. |
 | [Flutter](07-test-flutter#test-ausführen) | `flutter test test/password_test.dart` prüft gezielt die Passwortregel. |
-| [Swift und SwiftUI](08-test-ios#tests-in-xcode-und-im-terminal-ausführen) | `xcodebuild test` mit Scheme und Testziel aus dem Projekt startet die Tests. Mit `-only-testing:CounterAppTests` lässt sich die Auswahl im Kursbeispiel auf das Unit-Test-Target eingrenzen. |
+| [Swift und SwiftUI](08-test-ios#tests-in-xcode-und-im-terminal-ausführen) | `xcodebuild test` startet die Tests, mit Scheme und Simulator wie auf der Swift-Seite. Mit `-only-testing:CounterAppTests` laufen nur die Unit-Tests. |
 
 Ändert sich zusätzlich die Fehlermeldung im Formular, kommt ein Komponenten-
 oder UI-Test hinzu. Er kann prüfen, ob bei einer zu kurzen Eingabe die
 vorgesehene Meldung erscheint.
 
+Vor oder zusammen mit den Tests sollte der Agent auch Linter, Formatter und
+Typprüfung ausführen, etwa `npx expo lint` und `npx tsc --noEmit`,
+`./gradlew lint`, `flutter analyze` und `dart format .` oder `swiftlint lint`
+und `swift format -i -r .`. Diese Prüfungen laufen deutlich schneller als
+Tests am Gerät, fangen Typ- und Stilfehler früh ab und sorgen für einheitlich
+formatierten Code.
+
 ## Die App auf einem Gerät bedienen
 
-Für die Prüfung am Gerät bauen und installieren wir den geänderten Stand.
+Für die Prüfung am Gerät bauen und installieren wir die geänderte App.
 Unter Android übernehmen Gradle und die Werkzeuge des Android SDK diese
 Aufgabe, wobei `adb devices` verfügbare Geräte und Emulatoren auflistet.
 Speziell für Agenten bietet Google das
@@ -67,43 +76,46 @@ Unter iOS baut `xcodebuild` die App, `xcrun simctl` steuert den
 Simulator und `xcrun devicectl` verwaltet ein angeschlossenes iPhone (siehe
 auch die
 [Referenz der Xcode-Kommandozeilenwerkzeuge](https://developer.apple.com/documentation/xcode/xcode-command-line-tool-reference)).
-Bei React Native, Expo und Flutter kann der Agent dieselben Projektbefehle
-nutzen, mit denen wir die App auch sonst bei der Entwicklung starten.
+Bei React Native, Expo und Flutter nutzt der Agent dieselben Befehle wie wir
+bei der Entwicklung, z. B. `npx expo start` oder `flutter run`.
+
+Viele Werkzeuge binden sich über *MCP* (*Model Context Protocol*) in den
+Agenten ein. Über diese Schnittstelle bietet ein Werkzeug dem Agenten eigene
+Befehle an. Ein *Skill* kann ihm erklären, wie er sie für eine bestimmte
+Aufgabe einsetzt.
 
 Mit [Maestro MCP](https://docs.maestro.dev/get-started/maestro-mcp) kann der
-Agent die sichtbare Oberfläche untersuchen, tippen und einen Flow ausprobieren.
-Das ist dasselbe Maestro, mit dem wir in den vorherigen Lektionen die
-End-to-End-Tests geschrieben haben: Der MCP-Server gehört zur Maestro-CLI. Er
-wird einmal im Agenten eingerichtet, mit `maestro mcp` als Befehl. Die
-Maestro-Doku zeigt das für Claude Code, Codex und weitere Agenten. Danach führt
-der Agent über das MCP-Werkzeug `run` dieselben YAML-Schritte aus wie in
+Agent die sichtbare Oberfläche untersuchen, auf Elemente tippen und einen Flow
+ausprobieren. Das ist dasselbe Maestro, mit dem wir auf den vorherigen
+Testseiten die End-to-End-Tests geschrieben haben: Der MCP-Server gehört zur
+Maestro-CLI. Er wird einmal im Agenten eingerichtet, mit `maestro mcp` als
+Befehl. Die Maestro-Dokumentation zeigt das für Claude Code, Codex und weitere
+Agenten. Danach führt der Agent über das MCP-Werkzeug `run` dieselben YAML-Schritte aus wie in
 unseren Flows, z. B. `tapOn` und `assertVisible`, oder startet vorhandene Flows
 aus `.maestro/`. Neue Flows schreibt er im selben YAML-Format. Sie laufen
-danach auch ohne Agent mit `maestro test`. Was
-[Maestro Studio](05-test-react-native#maestro-nutzen) für Menschen ist, die
-einen Flow per Klick zusammenstellen, ist Maestro MCP für den Agenten.
-
-MCP steht für *Model Context Protocol*. Über diese Schnittstelle stellt ein
-Werkzeug dem Agenten Aktionen zur Verfügung. Ein *Skill* kann ihm erklären,
-wie er sie für eine bestimmte Aufgabe einsetzt.
+danach auch ohne Agent mit `maestro test`.
+[Maestro Studio](05-test-react-native#maestro-nutzen) ist für Menschen
+gedacht, die einen Flow per Klick zusammenstellen, Maestro MCP für den Agenten.
 
 Für Aufgaben wie das Einrichten eines Emulators, das Ausführen von Tests oder
-die Fehlersuche lohnt sich ein Blick in den Katalog
+die Fehlersuche finden sich passende Skills im Katalog
 [skills.sh](https://skills.sh/). Da sich das Angebot schnell ändert, sollte man
 zusätzlich in der aktuellen Doku des eigenen Agenten und der genutzten
 Testwerkzeuge nachsehen.
 
+<Callout type="warning">
 Skills von Dritten enthalten Anweisungen und teils Skripte, die der Agent mit
-unseren Rechten ausführt. Wir bevorzugen deshalb offizielle Skills, etwa von
-Google über das Android CLI (`android skills`) oder die
-[Expo Skills](https://docs.expo.dev/skills/), und lesen eine Skill-Datei,
-bevor wir sie installieren.
+unseren Rechten ausführt. Wir nutzen deshalb möglichst offizielle Skills, etwa
+von Google über das Android CLI (`android skills`) oder die
+[Expo Skills](https://docs.expo.dev/skills/), und lesen eine Skill-Datei vor
+der Installation.
+</Callout>
 
 Weitere Werkzeuge sind [agent-device](https://github.com/callstack/agent-device)
 für die Gerätebedienung per CLI und [Appium](https://appium.io) für
-plattformübergreifende UI-Automatisierung. [Argent](https://argent.swmansion.com)
-unterstützt je nach Plattform auch die Diagnose über Logs, Netzwerkanfragen
-und Performance-Profile.
+plattformübergreifende UI-Automatisierung. Mit
+[Argent](https://argent.swmansion.com) kann der Agent außerdem Logs,
+Netzwerkanfragen und Performance-Profile auswerten, je nach Plattform.
 
 ## Exploratives Testen
 
@@ -111,14 +123,14 @@ Beim *explorativen Testen* wählt der Agent weitere Schritte anhand seiner
 Beobachtungen. Das Team gibt dabei vor, wie sich die App verhalten soll.
 Beispiele für Aufträge im eigenen Projekt sind:
 
-- **Ungültige Eingabe.** Versuche, ein leeres Todo zu speichern. Prüfe, dass die Liste unverändert bleibt.
-- **Netzwerkfehler.** Unterbrich die Verbindung beim Laden der Wetterdaten. Prüfe, ob die App den Fehler anzeigt und ob „Erneut versuchen“ nach Wiederherstellung der Verbindung funktioniert, falls die App diese Aktion anbietet.
-- **Darstellung.** Stelle auf dem Testgerät eine größere Schrift ein und öffne das Formular. Prüfe anhand eines Screenshots, ob die Beschriftung lesbar und die Schaltfläche erreichbar bleibt.
+- **Ungültige Eingabe:** Versuche, ein leeres Todo zu speichern. Prüfe, dass die Liste unverändert bleibt.
+- **Netzwerkfehler:** Unterbrich die Verbindung beim Laden der Wetterdaten. Prüfe, ob die App den Fehler anzeigt und ob „Erneut versuchen“ nach Wiederherstellung der Verbindung funktioniert, falls die App diese Aktion anbietet.
+- **Darstellung:** Stelle auf dem Testgerät eine größere Schrift ein und öffne das Formular. Prüfe anhand eines Screenshots, ob die Beschriftung lesbar und die Schaltfläche erreichbar bleibt.
 
-Ein erfolgreich ausgeführter Schritt bestätigt zunächst nur die Bedienung.
-Ob die Anforderung erfüllt ist, zeigt erst die Prüfung des Ergebnisses, etwa
-eines angezeigten Werts. Bei einer Abweichung helfen der tatsächliche Wert, ein
-Screenshot oder der relevante Logausschnitt, den Fehler nachzuvollziehen.
+Dass das Antippen von „Speichern“ geklappt hat, heißt noch nicht, dass das Todo
+gespeichert wurde. Das zeigt erst ein Blick auf die Liste. Weicht
+das Ergebnis ab, helfen der tatsächliche Wert, ein Screenshot oder der passende
+Logausschnitt, den Fehler nachzuvollziehen.
 
 ### Von der Exploration zum wiederholbaren Regressionstest
 
@@ -130,10 +142,10 @@ einem früheren Lauf keinen Erfolg vortäuschen.
 
 Mit Maestro MCP kann der Agent solche Schritte und Assertions in einen
 YAML-Flow schreiben und ausführen. [Argent E2E](https://argent.swmansion.com/e2e/)
-kann die interaktive Sitzung als YAML-Test aufzeichnen. Wir prüfen die
-erzeugten Assertions gegen die Anforderung und versionieren den Test im
-Projekt. Ein gewöhnlicher Maestro-Flow mit festen Schritten läuft danach
-auch in der CI ohne KI-Steuerung. Für wiederholbare Ergebnisse brauchen wir
+kann die interaktive Sitzung als YAML-Test aufzeichnen. Wir prüfen, ob die
+erzeugten Assertions zu unseren Anforderungen passen, und committen den Test
+ins Repository. Ein gewöhnlicher Maestro-Flow mit festen Schritten läuft
+danach in der CI ganz ohne Agent. Für wiederholbare Ergebnisse brauchen wir
 einen bekannten Startzustand, kontrollierte Testdaten und bei Netzwerktests
 vorhersehbare Antworten.
 
@@ -147,14 +159,22 @@ Build-Dienst.
 
 | Aufgabe | Beispiele |
 | --- | --- |
-| Eine App interaktiv bedienen und untersuchen | [Expo Simulators](https://expo.dev/services/simulators) bietet iOS-Simulatoren und Android-Emulatoren. [Argent Cloud](https://argent.swmansion.com/cloud/) stellt iOS-Simulatoren bereit. [AWS Device Farm](https://aws.amazon.com/device-farm/) bietet Remote-Zugriff auf echte Geräte. |
-| Vorhandene Tests auf mehreren Gerätekonfigurationen ausführen | [Maestro Cloud](https://maestro.dev/cloud) führt Maestro-Flows aus. [BrowserStack App Automate](https://www.browserstack.com/app-automate) und [Firebase Test Lab](https://firebase.google.com/docs/test-lab) führen Tests mit den jeweils unterstützten Frameworks aus. |
+| Eine App interaktiv bedienen und untersuchen | [Expo Simulators](https://expo.dev/services/simulators) (iOS und Android), [Argent Cloud](https://argent.swmansion.com/cloud/) (iOS-Simulatoren), [AWS Device Farm](https://aws.amazon.com/device-farm/) (echte Geräte per Remote-Zugriff) |
+| Vorhandene Tests auf mehreren Geräten ausführen | [Maestro Cloud](https://maestro.dev/cloud) (Maestro-Flows), [BrowserStack App Automate](https://www.browserstack.com/app-automate) (z. B. Espresso-, XCTest- oder Appium-Tests) |
+
+<Callout>
+Hinweis zu den Kosten: Diese Cloud-Dienste sind größtenteils kostenpflichtig
+und bieten höchstens begrenzte Testkontingente (etwa einmalige Freiminuten bei
+AWS Device Farm oder ein Open-Source-Programm bei BrowserStack). Da sich die
+Angebote und Konditionen ständig ändern, sollte man vorab die aktuellen Preise
+prüfen.
+</Callout>
 
 Zur weiteren Exploration können mehrere Agenten parallel auf getrennten
 Geräten arbeiten, etwa einer am Login und ein anderer am Offline-Verhalten.
-Bei gemeinsamem Backend braucht jeder dafür eigene Testdaten. Im
-Ergebnisbericht sollten beobachtetes Verhalten, App-Version und
-Gerätekonfiguration immer zusammen festgehalten werden.
+Bei gemeinsamem Backend braucht jeder dafür eigene Testdaten. Zu jedem
+gefundenen Fehler gehören App-Version und Gerät, sonst lässt er sich später
+nicht nachstellen.
 
 ## Den Prüfauftrag im Projekt festhalten
 
@@ -166,7 +186,10 @@ stehen im jeweiligen Abschnitt der Testlektionen:
 ```markdown
 ## Tests
 
-- Führe nach Änderungen die betroffenen Unit- und Komponententests aus:
+- Führe nach Änderungen Linter, Formatter und Typprüfung aus:
+  `<Befehl, z. B. npx expo lint und npx tsc --noEmit, ./gradlew lint
+  oder flutter analyze>`.
+- Führe danach die betroffenen Unit- und Komponententests aus:
   `<Testbefehl, z. B. npx jest --ci, ./gradlew test oder flutter test>`.
 - Die Kernabläufe der App sind als Maestro-Flows in `.maestro/` abgedeckt
   und dienen als Regressionstests:
@@ -174,10 +197,11 @@ stehen im jeweiligen Abschnitt der Testlektionen:
   - Eintrag anlegen und bearbeiten (`.maestro/create-entry.yaml`)
   Ändert sich einer dieser Abläufe, installiere den geänderten Build auf dem
   Testgerät und führe den passenden Flow aus.
-- Prüfe geänderte Nutzerabläufe auch interaktiv. Leite erwartete Ergebnisse
-  aus der Anforderung ab und ergänze passende Negativ- und Grenzfälle.
+- Prüfe Änderungen an der Bedienung auch am Gerät, inklusive wichtiger
+  Grenz- und Fehlerfälle.
 - Sichere entdeckte Fehler durch einen Test, der vor der Korrektur fehlschlägt.
-- Nenne geprüften Build, Testbefehle, Ergebnisse und offen gebliebene Prüfungen.
+- Fasse am Ende kurz zusammen, welcher Build und welche Befehle gelaufen sind,
+  was das Ergebnis war und was ggf. offen blieb.
 ```
 
 Die Liste der Kernabläufe ist der wichtigste Teil: Sie sagt dem Agenten,
@@ -187,7 +211,7 @@ funktioniert haben.
 
 ## Grenzen und Sicherheit
 
-- **Gerätebedienung.** Ein Werkzeug kann ein sichtbares Element übersehen, etwa wenn dessen Accessibility-Kennung fehlt. Schlägt ein Antippen fehl, helfen ein Screenshot und ein Blick in die UI-Hierarchie.
-- **Aussagekraft.** Asynchrone Antworten und unterschiedliche Bildschirmgrößen können das Ergebnis beeinflussen. Visuelle Einschätzungen des Agenten können falsch sein. Kritische Abläufe brauchen überprüfbare Assertions in der CI und eine unabhängige Prüfung.
-- **Testumgebung.** Für Zahlungen, Nachrichten und Änderungen an gespeicherten Daten verwenden wir Testkonten und isolierte Dienste. Der Agent erhält nur die dafür benötigten Berechtigungen.
-- **Diagnosedaten.** Screenshots und Logs können personenbezogene Daten oder Zugangsdaten enthalten. Wir verwenden geeignete Testdaten und prüfen die Artefakte vor dem Hochladen oder Teilen.
+- **Gerätebedienung:** Ein Werkzeug kann ein sichtbares Element übersehen, etwa wenn dessen Accessibility-ID fehlt. Schlägt ein Antippen fehl, helfen ein Screenshot und ein Blick in die UI-Hierarchie.
+- **Aussagekraft:** Langsame Netzwerkantworten, Animationen und unterschiedliche Bildschirmgrößen können das Ergebnis beeinflussen, und auch visuelle Einschätzungen des Agenten liegen manchmal daneben. Kritische Abläufe gehören deshalb als feste Assertions in die CI. Wichtige Änderungen prüft zusätzlich ein Mensch.
+- **Testumgebung:** Für Zahlungen, Nachrichten oder Änderungen an gespeicherten Daten nutzen wir Testkonten und ein separates Test-Backend statt echter Zugänge. Der Agent bekommt nur die Rechte, die er dafür braucht.
+- **Diagnosedaten:** Screenshots und Logs können personenbezogene Daten, Passwörter oder Tokens enthalten. Wir arbeiten deshalb mit Testdaten und prüfen Screenshots und Logs vor dem Teilen oder Hochladen.
