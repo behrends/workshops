@@ -1,6 +1,6 @@
 import { Callout } from 'nextra/components'
 
-# Testen nativer Android-Apps
+# Tests mit Kotlin (Android und KMP)
 
 Die verschiedenen Testarten und die Testpyramide sind auf der Seite
 [Tests mit React Native](05-test-react-native) beschrieben. Hier zeigen wir,
@@ -275,6 +275,80 @@ Teamarbeit und bei KI-generiertem Code.
 Request laufen zu lassen, da sie ohne Emulator auskommen. Instrumentierte
 Tests und E2E-Tests mit Maestro sind aufwändiger und laufen oft seltener,
 z. B. auf `main` oder vor Releases.
+
+## Besonderheiten bei KMP und Compose Multiplatform
+
+Für Projekte mit Kotlin Multiplatform (KMP) und Compose Multiplatform gilt
+fast alles auf dieser Seite genauso. Beim gemeinsamen Code im Modul `shared`
+gibt es aber ein paar Unterschiede.
+
+### Unit-Tests
+
+Gemeinsame Tests liegen in `shared/src/commonTest/kotlin/...` und nutzen
+`kotlin.test` statt JUnit, damit sie auf allen Plattformen laufen. Der
+Passwort-Test von oben sieht fast gleich aus, nur die Imports ändern sich:
+
+```kotlin
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+```
+
+### UI-Tests
+
+Compose Multiplatform verwendet statt `createComposeRule()` die Funktion
+`runComposeUiTest`. Dafür muss in `shared/build.gradle.kts` unter
+`commonTest.dependencies` die Bibliothek `org.jetbrains.compose.ui:ui-test`
+eingetragen werden. Der Button-Test von oben sieht dann so aus:
+
+```kotlin
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.runComposeUiTest
+import kotlin.test.Test
+
+@OptIn(ExperimentalTestApi::class)
+class HomeTest {
+
+    @Test
+    fun testButton_isDisplayedAndClickable() = runComposeUiTest {
+        setContent { Home() }
+
+        onNodeWithText("Test-Button")
+            .assertIsDisplayed()
+            .assertHasClickAction()
+    }
+}
+```
+
+Die Funktionen zum Finden und Prüfen bleiben gleich. Die API ist noch als
+experimentell markiert, deshalb ist `@OptIn(ExperimentalTestApi::class)`
+nötig.
+
+### Tests ausführen
+
+- Alle Tests auf allen Plattformen: `./gradlew allTests`
+- Nur Android (lokal, ohne Emulator): `./gradlew :shared:testAndroidHostTest`
+- Nur iOS (im Simulator, nur auf macOS): `./gradlew :shared:iosSimulatorArm64Test`
+
+UI-Tests mit `runComposeUiTest` laufen unter iOS im Simulator. Unter Android
+laufen sie nicht als lokaler Test, sondern nur auf einem Emulator oder Gerät.
+
+### Statische Analyse und Maestro
+
+Android Lint läuft nur für das Android-Target. Detekt und Ktlint prüfen den
+gesamten Kotlin-Code, auch den für iOS.
+
+Maestro funktioniert genauso, unter Android mit der `applicationId` und unter
+iOS mit der Bundle-ID aus dem Projekt `iosApp`. Unter iOS geht das nur im
+Simulator.
+
+Weitere Infos:
+
+- KMP-Tests: https://kotlinlang.org/docs/multiplatform/multiplatform-run-tests.html
+- Compose-Multiplatform-UI-Tests: https://kotlinlang.org/docs/multiplatform/compose-test.html
 
 ## Nützliche Links zu Lernressourcen
 
