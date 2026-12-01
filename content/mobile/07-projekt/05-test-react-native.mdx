@@ -155,6 +155,19 @@ sonst blockiert der Watch-Modus den weiteren Ablauf:
 Mit `npm run test:watch` kann der Watch-Modus weiterhin manuell gestartet werden.
 </Callout>
 
+### Alternativen zu Jest
+
+Jest ist mit `jest-expo` der offiziell empfohlene Weg für Expo-Projekte.
+Als schnellere Alternative mit modernem Tooling ist vor allem
+[Vitest](https://vitest.dev/) verbreitet:
+
+- Für reine Funktionen ohne Abhängigkeiten zu React Native (wie
+  `isValidPassword` oben) funktioniert Vitest ohne weitere Anpassungen.
+- Für React Native UI-Komponenten gibt es keine offizielle Unterstützung,
+  sondern nur Community-Plugins wie
+  [vitest-native](https://github.com/danfry1/vitest-native), die sich noch
+  im Beta-Stadium befinden.
+
 ## Tests für UI-Komponenten mit React Native Testing Library
 
 Mit Jest als Testrunner und der React Native Testing Library (RNTL)
