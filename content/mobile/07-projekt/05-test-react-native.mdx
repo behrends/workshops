@@ -5,22 +5,21 @@ import { Callout } from 'nextra/components'
 Wir betrachten hier verschiedene Arten von Tests:
 
 - Statische Analyse des Codes mit ESLint
-- Unit-Test für einzelne JavaScript-/TypeScript-Funktionen 
+- Unit-Tests für einzelne JavaScript-/TypeScript-Funktionen 
 - Tests für React Native UI-Komponenten
 - End-to-End-Tests für komplette App-Flows
 
-<Callout>
-Hinweis für Dozent: „Testpyramide“ in Excalidraw erstellen:
-```
-        manuelle Tests
-       End-to-end tests
-      (Integrationstests)
-     UI-Komponenten-Tests
-   Unit-Tests für Funktionen
- Linter: Tools zur Code-Analyse 
+Die verschiedenen Ebenen lassen sich als **Testpyramide** darstellen – von schnellen, breiten Prüfungen an der Basis bis zu aufwändigen Gesamtprüfungen an der Spitze:
+
+```text
+         Manuelle Tests
+        End-to-End-Tests
+       (Integrationstests)
+      UI-Komponenten-Tests
+    Unit-Tests für Funktionen
+  Linter: Tools zur Code-Analyse
 Compiler für statische Typisierung
 ```
-</Callout>
 
 ## Statische Code-Analyse mit ESLint
 
@@ -51,14 +50,14 @@ in JavaScript oder TypeScript.
 
 ### Jest installieren
 
-Anleitung für die Einrichtung Unit Tests mit Jest, siehe Abschnitt 
+Anleitung für die Einrichtung von Unit-Tests mit Jest, siehe Abschnitt 
 **Installation and configuration** mit den Schritten 1-3:
 
 - https://docs.expo.dev/develop/unit-testing/
 
 ### Test erstellen
 
-Angenommen wir haben eine (viel zu einfache!) Funktion für das Validieren 
+Angenommen, wir haben eine (viel zu einfache!) Funktion für das Validieren 
 von Passwörtern (nur als Beispiel):
 
 ```typescript
@@ -84,7 +83,7 @@ test('invalid password', () => {
 ```
 
 Die Test-Datei kann in einem beliebigen Unterordner liegen, wobei oft ein
-Ordner names `__tests__` verwendet wird. Solange die Dateien mit den Tests 
+Ordner namens `__tests__` verwendet wird. Solange die Dateien mit den Tests 
 auf `.test.ts` enden, werden sie von Jest durch das `jest-expo`-Preset gefunden
 (siehe `package.json` nach der Installation). Die import-Pfade der zu testenden 
 Funktion müssen entsprechend angepasst werden.
@@ -127,7 +126,7 @@ Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
 und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
 ob die generierten Tests auch wirklich sinnvoll sind.
 
-Noch ein Tipp: KI-Agenten wollen die Test zur Überprüfung des generierten
+Noch ein Tipp: KI-Agenten wollen die Tests zur Überprüfung des generierten
 Codes oft selbst ausführen. Dazu bietet es sich an, den Watch-Modus von
 Jest im Test-Skript-Eintrag von `package.json` zu deaktivieren, denn 
 sonst blockiert der Watch-Modus den weiteren Ablauf:
@@ -168,10 +167,11 @@ Webseite von RNTL: https://callstack.github.io/react-native-testing-library/
 
 Wenn wir folgende Komponente in `components/home.tsx` haben:
 
-```jsx
+```tsx
+import { type PropsWithChildren } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-export const CustomText = ({ children }) => <Text>{children}</Text>;
+export const CustomText = ({ children }: PropsWithChildren) => <Text>{children}</Text>;
 
 export default function Home() {
   return (
@@ -194,10 +194,10 @@ const styles = StyleSheet.create({
 Dann können wir einen UI-Komponententest z. B. in `__tests__/components/home.test.tsx`
 erstellen:
 
-```typescript
+```tsx
 import { render } from '@testing-library/react-native';
 
-import Home, { CustomText } from '@/components/home';
+import Home from '@/components/home';
 
 describe('<Home />', () => {
   test('Text renders correctly on HomeScreen', () => {
@@ -253,7 +253,7 @@ Für eine Todo-App, die in Expo Go läuft, könnte z. B. folgendes Skript
 in einer Datei `__tests__/maestro/first-flow.yaml` erstellt werden:
 
 ```yaml
-appId: host.exp.Exponent # iOS Expo Go
+appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
 ---
 - assertVisible: 'Todo hinzufügen'
 - tapOn: 'Todo hinzufügen'
@@ -262,14 +262,15 @@ appId: host.exp.Exponent # iOS Expo Go
 - assertVisible: 'Check out Maestro!'
 ```
 
-Mit `appId` wird die App Expo Go angesteuert. Damit dieses Skript funktioniert,
+Mit `appId` wird die App Expo Go angesteuert (unter iOS `host.exp.Exponent`,
+unter Android `host.exp.exponent`). Damit dieses Skript funktioniert,
 sollte die zu testende App bereits in Expo Go gestartet sein.
 
 Es ist auch möglich, mit folgendem Skript Expo Go zu starten und die passende
 App in Expo Go zu laden:
 
 ```yaml
-appId: host.exp.Exponent # iOS Expo Go
+appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
 ---
 - openLink: 'exp://127.0.0.1:8081' # Replace with your Expo Go URL
 - assertVisible: 'Todo hinzufügen'
@@ -290,7 +291,7 @@ diesem Befehl ausgeführt werden: `maestro test __tests__/maestro`
 Maestro lässt sich in einem „continuous flow“ ausführen, sodass Änderungen
 an Test- oder Code-Dateien schneller und wiederholt überprüft werden können:
 
-```
+```bash
 maestro test -c __tests__/maestro/first-flow.yaml
 ```
 
