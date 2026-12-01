@@ -275,7 +275,7 @@ Maestro anscheinend willkürlich das „erstbeste“ Gerät nimmt.
 </Callout>
 
 Für eine Todo-App, die in Expo Go läuft, könnte z. B. folgendes Skript 
-in einer Datei `__tests__/maestro/first-flow.yaml` erstellt werden:
+in einer Datei `.maestro/first-flow.yaml` erstellt werden:
 
 ```yaml
 appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
@@ -307,17 +307,17 @@ appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
 
 Die passende URL für `openLink` ist in der Ausgabe von `npx expo` zu sehen.
 
-Ausführung dieses Testskripts mit `maestro test __tests__/maestro/first-flow.yaml`.
+Ausführung dieses Testskripts mit `maestro test .maestro/first-flow.yaml`.
 Im Emulator/Simulator kann beobachtet werden, wie der UI-Test durchgeführt wird.
 
-Sollten mehrere Skripte im Ordner `__tests__/maestro` liegen, dann können alle mit
-diesem Befehl ausgeführt werden: `maestro test __tests__/maestro`
+Sollten mehrere Skripte im Ordner `.maestro` liegen, dann können alle mit
+diesem Befehl ausgeführt werden: `maestro test .maestro`
 
 Maestro lässt sich in einem „continuous flow“ ausführen, sodass Änderungen
 an Test- oder Code-Dateien schneller und wiederholt überprüft werden können:
 
 ```bash
-maestro test -c __tests__/maestro/first-flow.yaml
+maestro test -c .maestro/first-flow.yaml
 ```
 
 Maestro hat umfangreiche Befehle und Selektoren:
