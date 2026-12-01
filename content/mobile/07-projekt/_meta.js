@@ -5,7 +5,7 @@ export default {
   '04-debugging': 'Debugging und Tools',
   '05-test-react-native': 'Tests mit React Native',
   '06-test-android': 'Tests mit Kotlin (Android und KMP)',
-  '08-test-flutter': 'Tests mit Flutter',
-  '09-test-ios': 'Testen nativer iOS-Apps',
-  '07-apk-erstellung': 'APK-Erstellung',
+  '07-test-flutter': 'Tests mit Flutter',
+  '08-test-ios': 'Tests mit Swift (iOS)',
+  '09-apk-erstellung': 'APK-Erstellung',
 };

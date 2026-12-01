@@ -1,0 +1,313 @@
+import { Callout } from 'nextra/components'
+
+# Tests mit Flutter
+
+Die verschiedenen Testarten und die Testpyramide sind auf der Seite
+[Tests mit React Native](05-test-react-native) beschrieben. Hier zeigen wir,
+wie das bei Flutter aussieht. Flutter nennt Komponententests
+**Widget-Tests** und Tests einer vollständigen App **Integrationstests**:
+
+- Statische Analyse des Dart-Codes mit `flutter analyze`
+- Unit-Tests für einzelne Funktionen oder Klassen
+- Widget-Tests für Darstellung und Interaktion
+- Integrationstests für komplette App-Abläufe auf einem Gerät
+
+## Statische Code-Analyse mit `flutter analyze`
+
+Der Dart-Analyzer erkennt Typfehler und meldet Probleme wie ungenutzte
+Imports. Neue Flutter-Projekte binden über `analysis_options.yaml` außerdem
+die empfohlenen Regeln aus `flutter_lints` ein.
+
+Die Analyse wird im Projektordner mit folgendem Befehl gestartet:
+
+```bash
+flutter analyze
+```
+
+## Unit-Tests für Funktionen mit `flutter_test`
+
+`flutter_test` gehört zum Flutter SDK und ist in neuen Flutter-Projekten
+bereits als Entwicklungsabhängigkeit eingetragen. Es stellt auch die
+Grundfunktionen `test` und `expect` aus dem Dart-Paket `test` bereit. In einem
+reinen Dart-Projekt lässt sich direkt das Paket `test` verwenden.
+
+### Test erstellen
+
+Wie bei React Native und Android testen wir eine vereinfachte Passwortregel.
+Die Funktion liegt in `lib/password.dart`:
+
+```dart
+bool isValidPassword(String input) {
+  // Require at least 8 characters and one digit
+  return input.length >= 8 && RegExp(r'[0-9]').hasMatch(input);
+}
+```
+
+Dazu erstellen wir `test/password_test.dart`. Die Beispiele gehen von einem
+Projekt aus, das mit `flutter create counter_app` angelegt wurde. Heißt das
+Projekt anders, muss in den `package:`-Imports der Wert von `name` aus der
+`pubspec.yaml` stehen.
+
+```dart
+import 'package:counter_app/password.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('valid password', () {
+    expect(isValidPassword('Passwor1'), isTrue);
+  });
+
+  group('invalid password', () {
+    test('too short', () {
+      expect(isValidPassword('Passwo1'), isFalse);
+    });
+
+    test('no digit', () {
+      expect(isValidPassword('Password'), isFalse);
+    });
+  });
+}
+```
+
+`expect` vergleicht das Ergebnis der Funktion mit dem erwarteten Wert. Die
+ersten beiden Tests prüfen die Mindestlänge direkt an der Grenze: acht Zeichen
+sind gültig, sieben nicht. Mit `group` lassen sich Tests gruppieren, ähnlich
+wie mit `describe` bei Jest.
+
+### Test ausführen
+
+```bash
+flutter test test/password_test.dart
+```
+
+<Callout type="info">
+Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
+und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
+ob die generierten Tests auch wirklich sinnvoll sind.
+
+`flutter test` läuft nicht im Watch-Modus, sondern endet nach dem Testlauf.
+KI-Agenten können die Tests deshalb direkt selbst ausführen.
+</Callout>
+
+## Tests für UI-Komponenten (Widget-Tests)
+
+Ein Widget-Test baut einen Teil der Oberfläche auf und kann Klicks oder
+Eingaben simulieren. Unit- und Widget-Tests laufen auf dem Rechner ohne
+Gerät oder Emulator.
+
+### Beispiel für einen Widget-Test
+
+Die folgende Zähler-App in `lib/main.dart` dient als Beispiel für den
+Widget-Test und den anschließenden Integrationstest. Seit Flutter 3.47 ist
+`package:flutter/material.dart` als veraltet markiert. Neue Projekte
+importieren Material-Widgets stattdessen über
+`package:material_ui/material_ui.dart`, ältere Projekte und Tutorials
+verwenden oft noch den alten Import.
+
+```dart
+import 'package:material_ui/material_ui.dart';
+
+void main() => runApp(const MaterialApp(home: CounterPage()));
+
+class CounterPage extends StatefulWidget {
+  const CounterPage({super.key});
+
+  @override
+  State<CounterPage> createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<CounterPage> {
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Zähler: $_count'),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _count++;
+                });
+              },
+              child: const Text('Erhöhen'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+Der Test liegt in `test/counter_page_test.dart`. Wurde im Beispielprojekt die
+Vorlage in `lib/main.dart` ersetzt, muss der automatisch erstellte Test
+`test/widget_test.dart` entfernt werden, da er noch die Vorlage prüft.
+
+```dart
+import 'package:counter_app/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('increments the counter on tap', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CounterPage()));
+    expect(find.text('Zähler: 0'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Erhöhen'));
+    await tester.pump();
+
+    expect(find.text('Zähler: 1'), findsOneWidget);
+  });
+}
+```
+
+`pumpWidget` baut die Oberfläche für den Test auf. Nach dem Antippen lässt
+`pump` Flutter einen neuen Frame erstellen, damit der geänderte Zählerstand
+abgefragt werden kann. `findsOneWidget` erwartet genau einen Treffer.
+
+### Test ausführen
+
+`flutter test` führt alle Unit- und Widget-Tests im Ordner `test/` aus:
+
+```bash
+flutter test
+```
+
+## Integrationstests mit `integration_test`
+
+Mit dem SDK-Paket `integration_test` lassen sich dieselben Test-APIs auf
+einem Gerät, Emulator oder Simulator einsetzen. Das Paket wird im
+Projektordner als Entwicklungsabhängigkeit hinzugefügt:
+
+```bash
+flutter pub add "dev:integration_test:{sdk: flutter}"
+```
+
+Der Test in `integration_test/app_test.dart` startet die App und prüft, ob sie
+die erwartete Oberfläche zeigt und auf den Button reagiert:
+
+```dart
+import 'package:counter_app/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('starts the app and increments the counter', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CounterPage()));
+    await tester.pumpAndSettle();
+    expect(find.text('Zähler: 0'), findsOneWidget);
+
+    await tester.tap(find.text('Erhöhen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Zähler: 1'), findsOneWidget);
+  });
+}
+```
+
+`pumpAndSettle` erzeugt weitere Frames, solange Flutter welche angefordert
+hat, etwa für eine kurze Animation nach dem Klick.
+
+### Test ausführen
+
+Dafür muss ein Android-Emulator oder iOS-Simulator laufen oder ein Gerät
+angeschlossen sein. `flutter devices` zeigt die Geräte-ID an, die statt
+`DEVICE_ID` eingesetzt wird:
+
+```bash
+flutter devices
+flutter test integration_test/app_test.dart -d DEVICE_ID
+```
+
+### Alternativen zu `integration_test`
+
+[Patrol](https://patrol.leancode.co) erweitert `integration_test` und kann
+zusätzlich native Elemente bedienen, die außerhalb von Flutter liegen, z. B.
+Berechtigungsabfragen oder Benachrichtigungen. Die Tests werden weiterhin in
+Dart geschrieben.
+
+## End-to-End-Tests mit Maestro
+
+Maestro steuert die installierte App von außen und kann ebenfalls mit nativen
+Systemdialogen interagieren, etwa einer Berechtigungsabfrage. Zur
+Installation siehe die
+[Maestro-Einführung für React Native](05-test-react-native#end-to-end-tests-mit-maestro).
+
+<Callout>
+Hinweis: Nur genau ein Gerät bzw. einen Emulator oder Simulator verbinden,
+da Maestro anscheinend willkürlich das „erstbeste“ Gerät nimmt.
+</Callout>
+
+Die Zähler-App wird mit `flutter run -d DEVICE_ID` installiert. Der folgende
+Flow liegt in `.maestro/counter.yaml`. Als `appId` dient unter Android die
+`applicationId` und unter iOS die Bundle-ID der App. `flutter create` schreibt
+die Bundle-ID unter iOS in camelCase, deshalb unterscheiden sich die beiden.
+
+```yaml
+appId: com.example.counter_app # iOS: com.example.counterApp
+---
+- launchApp
+- assertVisible: 'Zähler: 0'
+- tapOn: 'Erhöhen'
+- assertVisible: 'Zähler: 1'
+```
+
+```bash
+maestro test .maestro/counter.yaml
+```
+
+### Alternativen zu Maestro
+
+Appium (https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
+Open-Source-Testframework für End-to-End-Tests, auch für Flutter-Apps.
+
+Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile ist
+[e2e](https://e2e.com), das Agenten-Schritte mit deterministischen Tests
+kombiniert.
+
+## Weitere Testarten
+
+- Tests für Navigation und State-Management
+- **Golden-Tests** vergleichen ein gerendertes Widget mit einem Referenzbild,
+  um Darstellungsänderungen zu erkennen.
+- API-/Service-Tests (Backend)
+- Performance-Tests
+- **Accessibility-Tests** prüfen zum Beispiel, ob interaktive Elemente eine
+  Beschriftung haben und groß genug zum Antippen sind.
+
+## Tests in der CI (Continuous Integration)
+
+Am meisten bringen automatisierte Tests, wenn sie bei jedem Push oder Pull
+Request automatisch ausgeführt werden. Das nennt man **Continuous Integration
+(CI)**, z. B. mit [GitHub Actions](https://docs.github.com/de/actions). So
+fallen Fehler auf, bevor Änderungen in den `main`-Branch kommen, auch in
+Teilen der App, die vorher schon funktioniert haben. Das hilft besonders bei
+Teamarbeit und bei KI-generiertem Code.
+
+Üblich ist, schnelle Prüfungen mit `flutter analyze` und `flutter test` bei
+jedem Pull Request laufen zu lassen, da sie ohne Gerät auskommen.
+Integrationstests und E2E-Tests mit Maestro sind aufwändiger und laufen oft
+seltener, z. B. vor einem Release. Sie brauchen einen Emulator oder
+Simulator, für iOS also einen macOS-Runner mit Xcode.
+
+## Nützliche Links zu Lernressourcen
+
+- [Flutter CLI und ihre Befehle](https://docs.flutter.dev/reference/flutter-cli)
+- [Überblick über Testarten in Flutter](https://docs.flutter.dev/testing/overview)
+- [Widget-Tests im Flutter Cookbook](https://docs.flutter.dev/cookbook/testing/widget/introduction)
+- [Integrationstests einrichten und ausführen](https://docs.flutter.dev/testing/integration-tests)
+- [Barrierefreiheit mit Flutter testen](https://docs.flutter.dev/ui/accessibility/accessibility-testing)
+- [Maestro für Flutter](https://docs.maestro.dev/get-started/supported-platform/flutter)
+
+<Callout type="info">
+Die offizielle Beispiel-App „testing_app“ aus dem Flutter-Repository
+`flutter/samples` enthält Beispiele für Unit-, Widget- und Integrationstests:
+https://github.com/flutter/samples/tree/main/testing_app
+</Callout>

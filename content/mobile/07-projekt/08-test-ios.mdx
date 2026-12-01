@@ -1,0 +1,266 @@
+import { Callout } from 'nextra/components'
+
+# Tests mit Swift (iOS)
+
+Die verschiedenen Testarten und die Testpyramide sind auf der Seite
+[Tests mit React Native](05-test-react-native) beschrieben. Hier zeigen wir,
+wie das bei nativen iOS-Apps mit Swift und SwiftUI aussieht:
+
+- Compiler-Diagnosen beim Bauen und statische Analyse mit SwiftLint
+- Unit-Tests für Swift-Code mit Swift Testing
+- UI-Tests für SwiftUI mit XCTest und XCUIAutomation
+- End-to-End-Tests für ganze App-Abläufe mit XCTest oder Maestro
+
+## Statische Code-Analyse mit SwiftLint
+
+Beim Bauen zeigt Xcode Typfehler und Warnungen des Swift-Compilers an.
+[SwiftLint](https://github.com/realm/SwiftLint) ergänzt diese Prüfungen um
+Regeln für Swift-Code, etwa zu erzwungenen Typumwandlungen mit `as!` oder
+zu besonders komplexen Funktionen. Die Regeln lassen sich in `.swiftlint.yml`
+für das Team festlegen.
+
+SwiftLint lässt sich z. B. mit Homebrew installieren und im Projektordner
+ausführen:
+
+```bash
+brew install swiftlint
+swiftlint lint
+```
+
+### Ergänzungen zu SwiftLint
+
+[swift-format](https://github.com/swiftlang/swift-format) gehört zur
+Swift-Toolchain und ist mit Xcode bereits installiert. Es formatiert Code
+einheitlich und prüft mit `swift format lint -r .` auch einige Stilregeln. Viele
+Projekte nutzen es zusammen mit SwiftLint.
+
+## Unit-Tests für Funktionen mit Swift Testing
+
+Bei einem neuen iOS-App-Projekt lässt sich ab Xcode 16 beim Anlegen
+**Swift Testing with XCTest UI Tests** wählen. Xcode legt dann ein
+Unit-Test-Target und ein UI-Test-Target an. In einem bestehenden Projekt
+lassen sich die Targets über **File → New → Target** als
+**Unit Testing Bundle** bzw. **UI Testing Bundle** ergänzen. Vorhandene
+XCTest-Unit-Tests können im selben Unit-Test-Target neben Swift-Testing-Tests
+weiterlaufen.
+
+### Test erstellen
+
+In `Password.swift` im App-Target steht dieselbe vereinfachte Regel wie in
+den anderen Lektionen. Das Passwort braucht mindestens acht Zeichen und eine
+Ziffer.
+
+```swift
+func isValidPassword(_ input: String) -> Bool {
+    // Require at least 8 characters and one digit
+    input.count >= 8 && input.contains { $0.isASCII && $0.isNumber }
+}
+```
+
+Der Test liegt in `PasswordTests.swift` im Unit-Test-Target. Statt
+`CounterApp` steht im Import der Modulname des eigenen App-Targets.
+`@testable import` macht interne Funktionen des App-Moduls für den Test
+zugänglich.
+
+```swift
+import Testing
+@testable import CounterApp
+
+@Test("valid password")
+func validPassword() {
+    #expect(isValidPassword("Passwor1"))
+}
+
+@Test("invalid password", arguments: ["Passwo1", "Password"])
+func invalidPassword(_ input: String) {
+    #expect(!isValidPassword(input))
+}
+```
+
+`@Test` markiert eine Testfunktion und `#expect` prüft eine Bedingung.
+Mit `arguments` läuft der zweite Test einmal pro Eingabe. In der Ausgabe ist
+zu sehen, ob der Fall mit zu wenigen Zeichen oder der Fall ohne Ziffer
+fehlgeschlagen ist.
+
+### Alternativen zu Swift Testing
+
+Vor Swift Testing wurden Unit-Tests mit **XCTest** geschrieben
+(`XCTestCase`, `XCTAssertTrue`). Viele bestehende Projekte und Tutorials
+nutzen noch XCTest. Für UI-Tests ist XCTest weiterhin nötig (siehe unten).
+
+## UI-Tests für SwiftUI mit XCTest
+
+Ein XCTest-UI-Test startet die App im Simulator oder auf einem Gerät und
+bedient sie über XCUIAutomation. So lässt sich eine einzelne Ansicht prüfen
+oder ein Ablauf über mehrere Ansichten testen. Berechnungen und andere
+Logik einer Ansicht lassen sich in Swift-Code auslagern und als Unit-Test
+prüfen.
+
+Anders als bei React Native, Compose und Flutter gibt es für SwiftUI keine
+offizielle API, mit der sich eine einzelne Komponente ohne laufende App
+testen lässt. UI-Tests mit XCTest starten immer die ganze App und liegen
+damit näher an End-to-End-Tests. Für schnellere Tests einzelner Ansichten
+gibt es Community-Bibliotheken wie
+[ViewInspector](https://github.com/nalexn/ViewInspector) oder
+Snapshot-Tests mit
+[swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing).
+
+### Beispiel für einen UI-Test
+
+Als Beispiel verwenden wir eine Zähleransicht in `ContentView.swift`.
+`ContentView()` muss beim App-Start angezeigt werden, z. B. im
+`WindowGroup` der von Xcode erzeugten `App`-Struktur.
+
+```swift
+import SwiftUI
+
+struct ContentView: View {
+    @State private var count = 0
+
+    var body: some View {
+        VStack {
+            Text("Zähler: \(count)")
+                .accessibilityIdentifier("counterValue")
+
+            Button("Erhöhen") {
+                count += 1
+            }
+            .accessibilityIdentifier("incrementButton")
+        }
+    }
+}
+```
+
+Der Test liegt in `CounterUITests.swift` im UI-Test-Target:
+
+```swift
+import XCTest
+
+final class CounterUITests: XCTestCase {
+    @MainActor
+    func testIncrementButtonUpdatesCounter() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let counter = app.staticTexts["counterValue"]
+        XCTAssertTrue(counter.waitForExistence(timeout: 5))
+        XCTAssertEqual(counter.label, "Zähler: 0")
+
+        app.buttons["incrementButton"].tap()
+
+        XCTAssertEqual(counter.label, "Zähler: 1")
+    }
+}
+```
+
+`accessibilityIdentifier` gibt dem Test stabile Selektoren, auch wenn sich
+die angezeigten Texte ändern. Mit `waitForExistence` wartet der Test bis zu
+fünf Sekunden auf die erste Anzeige. Die Assertions prüfen den sichtbaren
+Zählerstand vor und nach dem Antippen.
+
+### Tests in Xcode und im Terminal ausführen
+
+In Xcode wählen wir oben das App-Scheme und einen iOS-Simulator. Über das
+Symbol links neben einer Testfunktion lässt sie sich einzeln ausführen.
+**Product → Test** (`⌘U`) führt alle Tests aus, die für das Scheme aktiviert
+sind. Die Ergebnisse stehen im Test- und im Report-Navigator.
+
+Im Terminal zeigt `-showdestinations` die verfügbaren Simulatoren für das
+Scheme an. Projektdatei und Scheme heißen im eigenen Projekt ggf. anders,
+und statt `SIMULATOR_ID` kommt die ID eines der angezeigten Simulatoren hinein.
+
+```bash
+xcodebuild -project CounterApp.xcodeproj -scheme CounterApp -showdestinations
+xcodebuild -project CounterApp.xcodeproj -scheme CounterApp \
+  -destination 'platform=iOS Simulator,id=SIMULATOR_ID' test
+```
+
+Mit `-only-testing:CounterAppTests` laufen nur die Unit-Tests. Auch hier
+steht im eigenen Projekt der Name des eigenen Unit-Test-Targets.
+
+<Callout type="info">
+Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
+und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
+ob die generierten Tests auch wirklich sinnvoll sind.
+
+`xcodebuild test` endet nach dem Testlauf. KI-Agenten können die Tests
+deshalb über den Befehl oben direkt selbst ausführen.
+</Callout>
+
+## End-to-End-Tests mit Maestro
+
+Längere Abläufe lassen sich ebenfalls als XCTest-UI-Tests schreiben, die
+z. B. einen Eintrag erstellen, zur Liste zurückkehren und dort den neuen
+Eintrag prüfen. Maestro ist eine Alternative, wenn solche Abläufe in YAML
+beschrieben werden sollen oder dasselbe Werkzeug auch für Android genutzt
+werden soll. Zur Installation siehe die
+[Maestro-Einführung für React Native](05-test-react-native#end-to-end-tests-mit-maestro).
+
+<Callout>
+Hinweis: Nur genau einen Simulator starten, da Maestro anscheinend
+willkürlich das „erstbeste“ Gerät nimmt.
+</Callout>
+
+Maestro läuft unter iOS lokal nur im Simulator, nicht auf einem echten
+iPhone. Zuerst starten wir die App einmal mit **Run** in Xcode, damit sie im
+iOS-Simulator installiert ist. Als `appId` dient ihre Bundle-ID, die in Xcode
+beim App-Target unter **General → Identity** steht. Der Flow liegt in
+`.maestro/counter.yaml`:
+
+```yaml
+appId: com.example.CounterApp
+---
+- launchApp
+- assertVisible: 'Zähler: 0'
+- tapOn:
+    id: 'incrementButton'
+- assertVisible: 'Zähler: 1'
+```
+
+```bash
+maestro test .maestro/counter.yaml
+```
+
+### Alternativen zu Maestro
+
+Appium (https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
+Open-Source-Testframework für End-to-End-Tests, auch für iOS.
+
+Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile ist
+[e2e](https://e2e.com), das Agenten-Schritte mit deterministischen Tests
+kombiniert.
+
+## Weitere Testarten
+
+- **Integrationstests** prüfen mehrere Swift-Bausteine zusammen, etwa ein
+  ViewModel mit einem Repository, das Testdaten liefert.
+- **Snapshot-Tests** vergleichen eine Ansicht mit einem Referenzbild, um
+  Darstellungsänderungen zu erkennen.
+- API-/Service-Tests (Backend)
+- **Performance-Tests** mit XCTest messen, ob Code langsamer wird.
+- **Accessibility-Tests** können ausgewählte Ansichten auf Probleme prüfen.
+
+## Tests in der CI (Continuous Integration)
+
+Am meisten bringen automatisierte Tests, wenn sie bei jedem Push oder Pull
+Request automatisch ausgeführt werden. Das nennt man **Continuous Integration
+(CI)**, z. B. mit [GitHub Actions](https://docs.github.com/de/actions) oder
+[Xcode Cloud](https://developer.apple.com/xcode-cloud/). So fallen Fehler
+auf, bevor Änderungen in den `main`-Branch kommen, auch in Teilen der App,
+die vorher schon funktioniert haben. Das hilft besonders bei Teamarbeit und
+bei KI-generiertem Code.
+
+Üblich ist, SwiftLint und die Unit-Tests (`xcodebuild test` mit
+`-only-testing`) bei jedem Pull Request laufen zu lassen. UI-Tests und
+E2E-Tests mit Maestro sind aufwändiger und laufen oft seltener, z. B. vor
+einem Release. Für `xcodebuild` braucht die CI einen macOS-Runner mit Xcode
+und passendem Simulator.
+
+## Nützliche Links zu Lernressourcen
+
+- [Test-Targets in Xcode einrichten](https://developer.apple.com/documentation/xcode/adding-tests-to-your-xcode-project)
+- [Swift Testing](https://developer.apple.com/documentation/testing/)
+- [XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation)
+- [Tests ausführen und Ergebnisse lesen](https://developer.apple.com/documentation/xcode/running-tests-and-interpreting-results)
+- [Maestro für SwiftUI](https://docs.maestro.dev/get-started/supported-platform/ios/swiftui)
+- [Xcode Cloud](https://developer.apple.com/xcode-cloud/)
