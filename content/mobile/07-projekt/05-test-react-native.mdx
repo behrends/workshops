@@ -9,7 +9,9 @@ Wir betrachten hier verschiedene Arten von Tests:
 - Tests für React Native UI-Komponenten
 - End-to-End-Tests für komplette App-Flows
 
-Die verschiedenen Ebenen lassen sich als **Testpyramide** darstellen – von schnellen, breiten Prüfungen an der Basis bis zu aufwändigen Gesamtprüfungen an der Spitze:
+Die verschiedenen Ebenen lassen sich als **Testpyramide** darstellen. Unten
+stehen schnelle Prüfungen, die oft laufen und viel Code abdecken. Nach oben
+hin werden die Tests aufwändiger und prüfen die App als Ganzes:
 
 ```text
          Manuelle Tests
@@ -158,11 +160,10 @@ Mit `npm run test:watch` kann der Watch-Modus weiterhin manuell gestartet werden
 ### Alternativen zu Jest
 
 Jest ist mit `jest-expo` der offiziell empfohlene Weg für Expo-Projekte.
-Als schnellere Alternative mit modernem Tooling ist vor allem
-[Vitest](https://vitest.dev/) verbreitet:
+Eine schnellere Alternative ist [Vitest](https://vitest.dev/):
 
 - Für reine Funktionen ohne Abhängigkeiten zu React Native (wie
-  `isValidPassword` oben) funktioniert Vitest ohne weitere Anpassungen.
+  `isValidPassword` oben) kann Vitest direkt genutzt werden.
 - Für React Native UI-Komponenten gibt es keine offizielle Unterstützung,
   sondern nur Community-Plugins wie
   [vitest-native](https://github.com/danfry1/vitest-native), die sich noch
@@ -248,7 +249,7 @@ https://oss.callstack.com/react-native-testing-library/
 
 ## End-to-End-Tests mit Maestro
 
-Maestro ist ein Open Source Testframework, mit dem komplette UI-Flows 
+Maestro ist ein Open-Source-Testframework, mit dem komplette UI-Flows 
 bzw. End-to-End-Tests via Skripts automatisiert werden können. Es ist 
 plattformübergreifend und funktioniert mit nativen Android- und iOS-Apps, 
 Flutter, React Native und Webanwendungen: https://maestro.dev
@@ -327,7 +328,7 @@ Maestro hat umfangreiche Befehle und Selektoren:
 ### Alternativen zu Maestro
 
 Appium (https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
-Open Source Testframework für End-to-End-Tests.
+Open-Source-Testframework für End-to-End-Tests.
 
 Für React Native gibt es mit Detox ein weiteres beliebtes Testframework: https://wix.github.io/Detox/
 

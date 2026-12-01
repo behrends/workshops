@@ -1,29 +1,204 @@
+import { Callout } from 'nextra/components'
+
 # Testen nativer Android-Apps
 
-## Statische Code-Analyse
+Die verschiedenen Testarten und die Testpyramide sind auf der Seite
+[Tests mit React Native](05-test-react-native) beschrieben. Hier zeigen wir,
+wie das bei nativen Android-Apps mit Kotlin und Jetpack Compose aussieht:
+
+- Statische Analyse des Codes mit Android Lint
+- Unit-Tests für einzelne Kotlin-Funktionen
+- Tests für Compose-UI-Komponenten
+- End-to-End-Tests für komplette App-Flows
+
+## Statische Code-Analyse mit Android Lint
 
 In Android Studio gibt es eingebaute Tools für die statische Code-Analyse,
 z. B. Lint-Checks, die potenzielle Probleme im Code erkennen können. Diese 
 können mit _Code &rarr; Inspect Code..._ ausgeführt werden.
 
-Zusätzlich gibt es Tools für die statische Analyse von Android-/Kotlin-Code,
-z. B. [Detekt](https://detekt.dev/) oder [Ktlint](https://ktlint.github.io/).
+Android Lint lässt sich auch im Terminal ausführen (unter Windows `gradlew.bat`
+statt `./gradlew`, das gilt auch für alle weiteren Befehle auf dieser Seite):
 
-## Unit-Tests für Funktionen
+```bash
+./gradlew lint
+```
 
-In Kotlin werden Unit-Tests in der Regel mit JUnit geschrieben:
+Den Bericht findet man anschließend unter `app/build/reports/`.
+Weitere Infos: https://developer.android.com/studio/write/lint
 
-- https://developer.android.com/training/testing/local-tests
-- https://junit.org
+### Ergänzungen zu Android Lint
 
-Es gibt auch moderne Test-Frameworks wie [Kotest](https://kotest.io/), die zusätzliche
-Funktionalitäten bieten.
+Für Kotlin gibt es außerdem eigene Tools, die man gut zusammen mit
+Android Lint nutzen kann:
 
-## Tests für UI-Komponenten
+- [Detekt](https://detekt.dev/) findet Code-Smells und zu komplexen Code.
+- [Ktlint](https://ktlint.github.io/) prüft und korrigiert die Formatierung
+  nach dem offiziellen Kotlin-Stil.
 
-Ähnlich wie bei React Native können auch in nativen Android-Apps UI-Komponententests
-geschrieben werden, siehe z. B. UI-Testing für Compose in den Android-Docs: 
-https://developer.android.com/develop/ui/compose/testing
+## Unit-Tests für Funktionen mit JUnit
+
+Unit-Tests werden in Kotlin in der Regel mit [JUnit](https://junit.org)
+geschrieben. Neue Android-Projekte sind dafür bereits eingerichtet.
+
+### Test erstellen
+
+Wir nehmen die gleiche (viel zu einfache!) Funktion für das Validieren von
+Passwörtern wie bei React Native, diesmal in Kotlin:
+
+```kotlin
+package com.example.myapp.util
+
+fun isValidPassword(input: String): Boolean {
+    // Require at least 8 characters and one digit
+    return input.length >= 8 && input.any { it.isDigit() }
+}
+```
+
+Wenn diese Funktion in `app/src/main/.../util/Password.kt` liegt, dann erstellen
+wir im Ordner für lokale Tests eine Datei `app/src/test/.../util/PasswordTest.kt`:
+
+```kotlin
+package com.example.myapp.util
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PasswordTest {
+
+    @Test
+    fun validPassword() {
+        assertTrue(isValidPassword("Password1"))
+    }
+
+    @Test
+    fun invalidPassword_tooShort() {
+        assertFalse(isValidPassword("Pass1"))
+    }
+
+    @Test
+    fun invalidPassword_noDigit() {
+        assertFalse(isValidPassword("Password"))
+    }
+}
+```
+
+Lokale Tests im Ordner `test` laufen direkt auf dem Rechner (in der JVM),
+also ohne Emulator oder Gerät.
+
+### Test ausführen
+
+In Android Studio lassen sich Tests über das grüne Dreieck neben der Klasse
+oder einer Testfunktion starten. Im Terminal werden alle lokalen Tests so
+ausgeführt:
+
+```bash
+./gradlew test
+```
+
+<Callout type="info">
+Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
+und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
+ob die generierten Tests auch wirklich sinnvoll sind.
+
+Anders als `npm test` bei Jest läuft `./gradlew test` nicht im Watch-Modus,
+sondern endet nach dem Testlauf. Den Umweg über ein eigenes Watch-Skript
+wie bei Jest braucht man hier also nicht.
+</Callout>
+
+### Alternativen zu JUnit
+
+[Kotest](https://kotest.io/) ist ein modernes Test-Framework speziell für
+Kotlin mit zusätzlichen Funktionalitäten, z. B. verschiedenen Schreibstilen
+für Tests und eigenen Assertions.
+
+## Tests für UI-Komponenten mit Compose
+
+Ähnlich wie mit RNTL bei React Native lassen sich in nativen Android-Apps
+Compose-UI-Komponenten testen.
+
+### Beispiel für einen Komponententest
+
+Wenn wir folgende Komponente in `app/src/main/.../ui/home/Home.kt` haben:
+
+```kotlin
+package com.example.myapp.ui.home
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+
+@Composable
+fun Home() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Button(onClick = { /* ... */ }) {
+            Text("Test-Button")
+        }
+    }
+}
+```
+
+Dann können wir einen UI-Komponententest in
+`app/src/androidTest/.../ui/home/HomeTest.kt` erstellen:
+
+```kotlin
+package com.example.myapp.ui.home
+
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import org.junit.Rule
+import org.junit.Test
+
+class HomeTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun testButton_isDisplayedAndClickable() {
+        composeTestRule.setContent { Home() }
+
+        composeTestRule.onNodeWithText("Test-Button")
+            .assertIsDisplayed()
+            .assertHasClickAction()
+    }
+}
+```
+
+Mit `setContent` wird die Komponente dargestellt. Über `composeTestRule`
+lassen sich anschließend Elemente finden (z. B. mit `onNodeWithText`) und
+prüfen, z. B. ob der Button sichtbar (`assertIsDisplayed`) und anklickbar
+(`assertHasClickAction`) ist.
+
+### Test ausführen
+
+Tests im Ordner `androidTest` sind sogenannte _instrumentierte Tests_ und
+laufen auf einem Emulator oder Gerät. Vorher also einen Emulator starten
+oder ein Gerät anschließen. Ausführen in Android Studio wie oben oder im Terminal:
+
+```bash
+./gradlew connectedAndroidTest
+```
+
+Mit Compose lassen sich auch Interaktionen wie Klicks (`performClick`) und
+Eingaben (`performTextInput`) testen. Siehe die Dokumentation für weitere
+Beispiele: https://developer.android.com/develop/ui/compose/testing
+
+<Callout type="info">
+Mit [Robolectric](https://robolectric.org/) lassen sich Compose-Tests auch
+lokal im Ordner `test` ohne Emulator ausführen. Das ist schneller, bildet
+aber ein echtes Gerät nicht vollständig nach.
+</Callout>
 
 ## End-to-End-Tests mit Maestro
 
@@ -31,7 +206,16 @@ Allgemeine Informationen und Installation siehe [Tests mit React Native](05-test
 
 ### Maestro nutzen
 
-Test-Skript z. B. in `app/src/androidTest/assets/maestro/first-flow.yaml`:
+Die zu testende App sollte auf einem Android-Gerät oder im Android Emulator
+installiert sein.
+
+<Callout>
+Hinweis: Nur genau ein Gerät bzw. einen Emulator verbinden, da Maestro
+anscheinend willkürlich das „erstbeste“ Gerät nimmt.
+</Callout>
+
+Maestro-Skripte werden üblicherweise in einem Ordner `.maestro` im
+Projektordner abgelegt, z. B. in `.maestro/first-flow.yaml`:
 
 ```yaml
 appId: com.example.todosandroid2025
@@ -45,24 +229,53 @@ appId: com.example.todosandroid2025
 - assertVisible: "Check out Maestro!"
 ```
 
-`appId` ist die `applicationId` der Android-App, die im Gradle-Skript 
-in `app` definiert wird.
+`appId` ist die `applicationId` der Android-App, die in
+`app/build.gradle.kts` definiert wird. Mit `launchApp` und
+`clearState: true` wird die App ohne gespeicherte Daten neu gestartet.
 
-Ausführen mit `maestro test app/src/androidTest/assets/maestro/first-flow.yaml`.
+Ausführen mit `maestro test .maestro/first-flow.yaml`.
 Im Emulator kann beobachtet werden, wie der UI-Test durchgeführt wird.
+
+Alle Skripte im Ordner werden mit `maestro test .maestro` ausgeführt. Mit
+`maestro test -c .maestro/first-flow.yaml` führt Maestro den Test bei jeder
+Änderung automatisch erneut aus („continuous flow“). Links zu Befehlen und Selektoren siehe
+[Tests mit React Native](05-test-react-native).
 
 ### Alternativen zu Maestro
 
 Appium (https://appium.io) ist ebenfalls ein etabliertes und umfangreiches
-Open Source Testframework für End-to-End-Tests.
+Open-Source-Testframework für End-to-End-Tests.
 
-Android hat verschiedene eigene Ansätze (Espresso, UI-Automator, u. a.), 
+Android hat verschiedene eigene Ansätze (Espresso, UI Automator u. a.), 
 siehe https://developer.android.com/training/testing.
 
-Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile (inkl. Android) ist [e2e](https://e2e.com), das Agenten-Schritte mit deterministischen Tests kombiniert.
+Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile (inkl.
+Android) ist [e2e](https://e2e.com), das Agenten-Schritte mit
+deterministischen Tests kombiniert.
 
+## Weitere Testarten
+
+- Integrationstests für mehrere Komponenten/Funktionen
+- Tests für die Navigation (Navigation Compose)
+- Screenshot-Tests, die Darstellungsfehler der UI erkennen
+- API-/Service-Tests (Backend)
+- Performance-Tests (z. B. mit Macrobenchmark)
+- Accessibility-Tests
 
 ## Nützliche Links zu Lernressourcen
 
 - Überblick zu Testarten in der Android-Dokumentation: 
   https://developer.android.com/training/testing
+- Teststrategien: https://developer.android.com/training/testing/fundamentals/strategies
+- Tests im Terminal ausführen: https://developer.android.com/studio/test/command-line
+- Codelab zum Testen mit Compose: https://developer.android.com/codelabs/jetpack-compose-testing
+
+<Callout type="info">
+Google pflegt mit „Now in Android“ eine offizielle Beispiel-App, an der man
+sich gut orientieren kann. Sie enthält auch Beispiele für verschiedene
+Testarten (Unit-, UI- und Screenshot-Tests): https://github.com/android/nowinandroid
+
+Die App hat mehrere Build-Varianten. Die Tests werden deshalb mit
+`./gradlew testDemoDebug` bzw. `./gradlew connectedDemoDebugAndroidTest`
+ausgeführt (siehe README des Projekts).
+</Callout>
