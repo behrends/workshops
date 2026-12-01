@@ -4,13 +4,13 @@ Nach einer Änderung kann ein KI-Agent wie Codex oder Claude Code
 die vorhandenen Tests im Projekt ausführen. Ändert
 sich ein Nutzerablauf, kann er zusätzlich die App auf einem Testgerät
 bedienen. Dafür braucht er Zugriff auf die Entwicklungswerkzeuge und ein
-überprüfbares Ziel. 
+überprüfbares Ziel.
 
 Der Agent arbeitet dabei in einer **Feedback-Schleife** (engl. *feedback
 loop*): Er ändert den Code, prüft das Ergebnis mit Tests und am Gerät und
-wiederholt das, bis alle Prüfungen bestehen. Erst die Rückmeldung aus Tests
-und Gerät „schließt die Schleife“ (engl. *close the loop*). Ohne sie kann der
-Agent nur vermuten, ob seine Änderung funktioniert.
+wiederholt das, bis alle Prüfungen bestanden sind. Erst die Rückmeldung aus
+Tests und Gerät „schließt die Schleife“ (engl. *close the loop*). Ohne sie kann
+der Agent nur vermuten, ob seine Änderung funktioniert.
 
 ```mermaid
 flowchart LR
@@ -36,7 +36,7 @@ Mit „Tests“ sind in dieser Schleife zwei Arten von Prüfungen gemeint:
 
 ## Vorhandene Tests ausführen
 
-Alle vier vorangegangenen Testing-Lektionen verwenden dieselbe Passwortregel. Nach einem
+Alle vier vorherigen Testlektionen verwenden dieselbe Passwortregel. Nach einem
 Umbau der Prüffunktion soll `Passwor1` mit genau acht Zeichen gültig sein.
 `Passwo1` ist ein Zeichen zu kurz, `Password` fehlt die Ziffer. Diese drei
 Fälle sind bereits als Unit-Tests formuliert. Der Agent kann sie mit dem
@@ -56,17 +56,19 @@ vorgesehene Meldung erscheint.
 ## Die App auf einem Gerät bedienen
 
 Für die Prüfung am Gerät bauen und installieren wir den geänderten Stand.
-Unter Android geschieht das mit Gradle und den Werkzeugen des Android SDK.
-`adb devices` zeigt verfügbare Geräte und Emulatoren. Speziell für Agenten
-bietet Google das [Android CLI](https://developer.android.com/tools/agents/android-cli)
-an. Damit kann ein Agent die App bauen und starten, Emulatoren verwalten,
-Screenshots erstellen und den Aufbau der Oberfläche auslesen.
+Unter Android übernehmen Gradle und die Werkzeuge des Android SDK diese
+Aufgabe, wobei `adb devices` verfügbare Geräte und Emulatoren auflistet.
+Speziell für Agenten bietet Google das
+[Android CLI](https://developer.android.com/tools/agents/android-cli) an, mit
+dem ein Agent Apps bauen und starten, Emulatoren verwalten, Screenshots
+erstellen und den Aufbau der Oberfläche auslesen kann.
 
-Unter iOS baut `xcodebuild` die App. `xcrun simctl` steuert den Simulator,
-während `xcrun devicectl` ein angeschlossenes iPhone verwaltet. Eine Übersicht
-bietet die [Referenz der Xcode-Kommandozeilenwerkzeuge](https://developer.apple.com/documentation/xcode/xcode-command-line-tool-reference).
+Unter iOS baut `xcodebuild` die App, `xcrun simctl` steuert den
+Simulator und `xcrun devicectl` verwaltet ein angeschlossenes iPhone (siehe
+auch die
+[Referenz der Xcode-Kommandozeilenwerkzeuge](https://developer.apple.com/documentation/xcode/xcode-command-line-tool-reference)).
 Bei React Native, Expo und Flutter kann der Agent dieselben Projektbefehle
-einsetzen, mit denen wir die App bei der Entwicklung starten.
+nutzen, mit denen wir die App auch sonst bei der Entwicklung starten.
 
 Mit [Maestro MCP](https://docs.maestro.dev/get-started/maestro-mcp) kann der
 Agent die sichtbare Oberfläche untersuchen, tippen und einen Flow ausprobieren.
@@ -76,12 +78,26 @@ wird einmal im Agenten eingerichtet, mit `maestro mcp` als Befehl. Die
 Maestro-Doku zeigt das für Claude Code, Codex und weitere Agenten. Danach führt
 der Agent über das MCP-Werkzeug `run` dieselben YAML-Schritte aus wie in
 unseren Flows, z. B. `tapOn` und `assertVisible`, oder startet vorhandene Flows
-aus `.maestro/`. Neue Flows schreibt er im selben YAML-Format, sie laufen danach
-auch ohne Agent mit `maestro test`.
+aus `.maestro/`. Neue Flows schreibt er im selben YAML-Format. Sie laufen
+danach auch ohne Agent mit `maestro test`. Was
+[Maestro Studio](05-test-react-native#maestro-nutzen) für Menschen ist, die
+einen Flow per Klick zusammenstellen, ist Maestro MCP für den Agenten.
 
 MCP steht für *Model Context Protocol*. Über diese Schnittstelle stellt ein
 Werkzeug dem Agenten Aktionen zur Verfügung. Ein *Skill* kann ihm erklären,
 wie er sie für eine bestimmte Aufgabe einsetzt.
+
+Für Aufgaben wie das Einrichten eines Emulators, das Ausführen von Tests oder
+die Fehlersuche lohnt sich ein Blick in den Katalog
+[skills.sh](https://skills.sh/). Da sich das Angebot schnell ändert, sollte man
+zusätzlich in der aktuellen Doku des eigenen Agenten und der genutzten
+Testwerkzeuge nachsehen.
+
+Skills von Dritten enthalten Anweisungen und teils Skripte, die der Agent mit
+unseren Rechten ausführt. Wir bevorzugen deshalb offizielle Skills, etwa von
+Google über das Android CLI (`android skills`) oder die
+[Expo Skills](https://docs.expo.dev/skills/), und lesen eine Skill-Datei,
+bevor wir sie installieren.
 
 Weitere Werkzeuge sind [agent-device](https://github.com/callstack/agent-device)
 für die Gerätebedienung per CLI und [Appium](https://appium.io) für
@@ -92,7 +108,7 @@ und Performance-Profile.
 ## Exploratives Testen
 
 Beim *explorativen Testen* wählt der Agent weitere Schritte anhand seiner
-Beobachtungen. Das Team gibt vor, welches Verhalten die App verspricht.
+Beobachtungen. Das Team gibt dabei vor, wie sich die App verhalten soll.
 Beispiele für Aufträge im eigenen Projekt sind:
 
 - **Ungültige Eingabe.** Versuche, ein leeres Todo zu speichern. Prüfe, dass die Liste unverändert bleibt.
@@ -106,11 +122,11 @@ Screenshot oder der relevante Logausschnitt, den Fehler nachzuvollziehen.
 
 ### Von der Exploration zum wiederholbaren Regressionstest
 
-Beim [Todo-Flow aus React Native](05-test-react-native#maestro-nutzen)
-prüft `assertNotVisible` vor der Eingabe, dass das Test-Todo fehlt.
-`assertVisible` prüft nach dem Speichern, dass es erscheint. Vor dem
-nächsten Lauf entfernen wir das Test-Todo wieder. So kann ein Eintrag
-aus einem früheren Lauf keinen Erfolg vortäuschen.
+Beim [Todo-Flow aus React Native](05-test-react-native#maestro-nutzen) prüft
+`assertNotVisible` vor der Eingabe, dass das Test-Todo noch fehlt, und
+`assertVisible` nach dem Speichern, dass es erscheint. Vor dem
+nächsten Lauf entfernen wir das Test-Todo wieder. So kann ein Eintrag aus
+einem früheren Lauf keinen Erfolg vortäuschen.
 
 Mit Maestro MCP kann der Agent solche Schritte und Assertions in einen
 YAML-Flow schreiben und ausführen. [Argent E2E](https://argent.swmansion.com/e2e/)
@@ -123,11 +139,11 @@ vorhersehbare Antworten.
 
 ## Testgeräte in der Cloud
 
-Ein entferntes Gerät ist sinnvoll, wenn im Team etwa ein iOS-Simulator
+Ein Testgerät in der Cloud ist sinnvoll, wenn im Team etwa ein iOS-Simulator
 fehlt oder derselbe Flow auf mehreren Betriebssystemversionen laufen soll.
-Auch von Linux aus lässt sich ein Cloud-Simulator bedienen. Zum Installieren
-braucht er einen kompatiblen Build. Für einen iOS-Simulator lässt sich dieser
-auf einem Mac mit Xcode oder in einem Build-Dienst erstellen.
+So lässt sich ein iOS-Simulator auch von Linux aus bedienen. Voraussetzung
+ist ein passender Build, etwa von einem Mac mit Xcode oder aus einem
+Build-Dienst.
 
 | Aufgabe | Beispiele |
 | --- | --- |
@@ -136,14 +152,15 @@ auf einem Mac mit Xcode oder in einem Build-Dienst erstellen.
 
 Zur weiteren Exploration können mehrere Agenten parallel auf getrennten
 Geräten arbeiten, etwa einer am Login und ein anderer am Offline-Verhalten.
-Bei gemeinsamem Backend braucht jeder dafür eigene Testdaten. Im Bericht
-gehören Befund, App-Version und Gerätekonfiguration zusammen.
+Bei gemeinsamem Backend braucht jeder dafür eigene Testdaten. Im
+Ergebnisbericht sollten beobachtetes Verhalten, App-Version und
+Gerätekonfiguration immer zusammen festgehalten werden.
 
 ## Den Prüfauftrag im Projekt festhalten
 
 Für wiederkehrende Aufgaben können wir die passenden Testbefehle und
 Erwartungen in einer Projektdatei wie `AGENTS.md` festhalten. Die Vorlage
-lässt sich an das eigene Projekt anpassen, die Befehle in spitzen Klammern
+lässt sich an das eigene Projekt anpassen. Die Befehle in spitzen Klammern
 stehen im jeweiligen Abschnitt der Testlektionen:
 
 ```markdown
@@ -170,7 +187,7 @@ funktioniert haben.
 
 ## Grenzen und Sicherheit
 
-- **Gerätebedienung.** Ein Werkzeug kann ein sichtbares Element übersehen, etwa wenn dessen Accessibility-Kennung fehlt. Bei einem fehlgeschlagenen Tipp helfen ein Screenshot und ein Blick in die UI-Hierarchie.
+- **Gerätebedienung.** Ein Werkzeug kann ein sichtbares Element übersehen, etwa wenn dessen Accessibility-Kennung fehlt. Schlägt ein Antippen fehl, helfen ein Screenshot und ein Blick in die UI-Hierarchie.
 - **Aussagekraft.** Asynchrone Antworten und unterschiedliche Bildschirmgrößen können das Ergebnis beeinflussen. Visuelle Einschätzungen des Agenten können falsch sein. Kritische Abläufe brauchen überprüfbare Assertions in der CI und eine unabhängige Prüfung.
 - **Testumgebung.** Für Zahlungen, Nachrichten und Änderungen an gespeicherten Daten verwenden wir Testkonten und isolierte Dienste. Der Agent erhält nur die dafür benötigten Berechtigungen.
 - **Diagnosedaten.** Screenshots und Logs können personenbezogene Daten oder Zugangsdaten enthalten. Wir verwenden geeignete Testdaten und prüfen die Artefakte vor dem Hochladen oder Teilen.
