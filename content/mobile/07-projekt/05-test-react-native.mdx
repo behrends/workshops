@@ -269,9 +269,11 @@ export MAESTRO_CLI_NO_ANALYTICS=1
 Die zu testende App sollte auf einem Android-Gerät, im Android Emulator 
 oder iOS Simulator geöffnet sein.
 
-<Callout> 
-Hinweis: App nur auf genau einem Gerät, Emulator oder Simulator starten, da 
-Maestro anscheinend willkürlich das „erstbeste“ Gerät nimmt.
+<Callout>
+Hinweis: Sind mehrere Geräte, Emulatoren oder Simulatoren verbunden, nimmt
+Maestro ohne weitere Angabe eines davon. Mit der Option `--device` lässt sich
+das Zielgerät festlegen: `maestro --device DEVICE_ID test .maestro/first-flow.yaml`. Die Geräte-ID zeigt `adb devices` (Android) bzw.
+`xcrun simctl list devices booted` (iOS).
 </Callout>
 
 Für eine Todo-App, die in Expo Go läuft, könnte z. B. folgendes Skript 

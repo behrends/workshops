@@ -211,8 +211,9 @@ Die zu testende App sollte auf einem Android-Gerät oder im Android Emulator
 installiert sein.
 
 <Callout>
-Hinweis: Nur genau ein Gerät bzw. einen Emulator verbinden, da Maestro
-anscheinend willkürlich das „erstbeste“ Gerät nimmt.
+Hinweis: Sind mehrere Geräte, Emulatoren oder Simulatoren verbunden, nimmt
+Maestro ohne weitere Angabe eines davon. Mit der Option `--device` lässt sich
+das Zielgerät festlegen: `maestro --device DEVICE_ID test .maestro/first-flow.yaml`. Die Geräte-ID zeigt `adb devices`.
 </Callout>
 
 Maestro-Skripte werden üblicherweise in einem Ordner `.maestro` im

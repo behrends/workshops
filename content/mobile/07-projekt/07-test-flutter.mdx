@@ -98,16 +98,27 @@ Gerät oder Emulator.
 ### Beispiel für einen Widget-Test
 
 Die folgende Zähler-App in `lib/main.dart` dient als Beispiel für den
-Widget-Test und den anschließenden Integrationstest. Seit Flutter 3.47 ist
-`package:flutter/material.dart` als veraltet markiert. Neue Projekte
-importieren Material-Widgets stattdessen über
-`package:material_ui/material_ui.dart`, ältere Projekte und Tutorials
-verwenden oft noch den alten Import.
+Widget-Test und den anschließenden Integrationstest. Seit Flutter 3.50 ist
+`package:flutter/material.dart` offiziell als veraltet markiert. Material-Widgets
+kommen stattdessen aus dem Paket `material_ui`, das es seit Flutter 3.47 gibt.
+Neue Projekte importieren deshalb `package:material_ui/material_ui.dart`,
+ältere Projekte und Tutorials verwenden oft noch den alten Import. Wie sich
+ein bestehendes Projekt umstellen lässt, beschreibt der
+[Migrationsleitfaden](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
 
 ```dart
 import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(const MaterialApp(home: CounterPage()));
+void main() => runApp(const CounterApp());
+
+class CounterApp extends StatelessWidget {
+  const CounterApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(home: CounterPage());
+  }
+}
 
 class CounterPage extends StatefulWidget {
   const CounterPage({super.key});
@@ -187,20 +198,21 @@ Projektordner als Entwicklungsabhängigkeit hinzugefügt:
 flutter pub add "dev:integration_test:{sdk: flutter}"
 ```
 
-Der Test in `integration_test/app_test.dart` startet die App und prüft, ob sie
-die erwartete Oberfläche zeigt und auf den Button reagiert:
+Der Test in `integration_test/app_test.dart` startet mit `CounterApp`
+dieselbe App wie `main()` und prüft, ob sie die erwartete Oberfläche zeigt
+und auf den Button reagiert. Der Widget-Test oben prüft dagegen nur die
+Komponente `CounterPage`:
 
 ```dart
 import 'package:counter_app/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('starts the app and increments the counter', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: CounterPage()));
+    await tester.pumpWidget(const CounterApp());
     await tester.pumpAndSettle();
     expect(find.text('Zähler: 0'), findsOneWidget);
 
@@ -241,8 +253,10 @@ Installation siehe die
 [Maestro-Einführung für React Native](05-test-react-native#end-to-end-tests-mit-maestro).
 
 <Callout>
-Hinweis: Nur genau ein Gerät bzw. einen Emulator oder Simulator verbinden,
-da Maestro anscheinend willkürlich das „erstbeste“ Gerät nimmt.
+Hinweis: Sind mehrere Geräte, Emulatoren oder Simulatoren verbunden, nimmt
+Maestro ohne weitere Angabe eines davon. Mit der Option `--device` lässt sich
+das Zielgerät festlegen: `maestro --device DEVICE_ID test .maestro/counter.yaml`. Die Geräte-ID ist dieselbe wie bei
+`flutter devices`.
 </Callout>
 
 Die Zähler-App wird mit `flutter run -d DEVICE_ID` installiert. Der folgende

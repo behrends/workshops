@@ -197,8 +197,10 @@ werden soll. Zur Installation siehe die
 [Maestro-Einführung für React Native](05-test-react-native#end-to-end-tests-mit-maestro).
 
 <Callout>
-Hinweis: Nur genau einen Simulator starten, da Maestro anscheinend
-willkürlich das „erstbeste“ Gerät nimmt.
+Hinweis: Sind mehrere Geräte, Emulatoren oder Simulatoren verbunden, nimmt
+Maestro ohne weitere Angabe eines davon. Mit der Option `--device` lässt sich
+das Zielgerät festlegen: `maestro --device SIMULATOR_ID test .maestro/counter.yaml`. Die ID zeigt
+`xcrun simctl list devices booted`.
 </Callout>
 
 Maestro läuft unter iOS lokal nur im Simulator, nicht auf einem echten
