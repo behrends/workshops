@@ -132,6 +132,21 @@ gespeichert wurde. Das zeigt erst ein Blick auf die Liste. Weicht
 das Ergebnis ab, helfen der tatsächliche Wert, ein Screenshot oder der passende
 Logausschnitt, den Fehler nachzuvollziehen.
 
+Das Android CLI bringt dafür ein eigenes Format mit:
+[Journeys](https://developer.android.com/tools/agents/android-cli/journeys)
+beschreiben einen Testfall in natürlicher Sprache, etwa „Tippe auf ‚Neues
+Todo‘“ und „Prüfe, dass die Liste einen Eintrag mehr hat“. Der Agent führt die
+Schritte am Gerät aus und bewertet die Prüfungen anhand dessen, was er sieht.
+Weil die Bewertung vom Agenten abhängt, ersetzen Journeys keine festen
+Assertions in Maestro-Flows. Sie eignen sich aber gut, um Kernabläufe
+regelmäßig durchzuspielen.
+
+Für Expo-Apps geht das experimentelle Werkzeug
+[Expo Explore](https://github.com/expo/explore) noch einen Schritt weiter. Es
+fotografiert bei jedem Pull Request die geänderten Bildschirme vorher und
+nachher, markiert die Unterschiede und kann den Bericht an einen KI-Agenten zur
+Bewertung übergeben. Es setzt allerdings ein Expo-Konto und EAS-Builds voraus.
+
 ### Von der Exploration zum wiederholbaren Regressionstest
 
 Beim [Todo-Flow aus React Native](05-test-react-native#maestro-nutzen) prüft
