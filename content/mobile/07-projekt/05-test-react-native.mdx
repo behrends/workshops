@@ -177,20 +177,15 @@ lassen sich React Native UI-Komponenten testen.
 
 Siehe https://docs.expo.dev/develop/unit-testing/#install-react-native-testing-library
 
-<Callout type="warning">
-Im Dezember 2025 mussten wir für Expo 54 anders als im Link beschrieben RNTL 
-so installieren:
-
 ```bash
-npm install --save-dev react-test-renderer@19.1.0 @testing-library/react-native
+npx expo install @testing-library/react-native --dev
 ```
-</Callout>
 
 Webseite von RNTL: https://oss.callstack.com/react-native-testing-library/
 
 ### Beispiel für einen Komponententest
 
-Wenn wir folgende Komponente in `components/home.tsx` haben:
+Wenn wir folgende Komponente in `src/components/home.tsx` haben:
 
 ```tsx
 import { type PropsWithChildren } from 'react';
@@ -220,18 +215,22 @@ Dann können wir einen UI-Komponententest z. B. in `__tests__/components/home.te
 erstellen:
 
 ```tsx
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 
 import Home from '@/components/home';
 
 describe('<Home />', () => {
-  test('Text renders correctly on HomeScreen', () => {
-    const { getByText } = render(<Home />);
+  test('Text renders correctly on HomeScreen', async () => {
+    await render(<Home />);
 
-    getByText('Welcome!');
+    screen.getByText('Welcome!');
   });
 });
 ```
+
+`render` ist asynchron und muss mit `await` aufgerufen werden,
+deshalb ist auch die Testfunktion `async`. Gleiches gilt für `fireEvent` und `act`.
+Über `screen` lassen sich anschließend Elemente abfragen, z. B. mit `getByText`.
 
 ### Test ausführen
 
