@@ -51,11 +51,21 @@ den anderen Lektionen. Das Passwort braucht mindestens acht Zeichen und eine
 Ziffer.
 
 ```swift
-func isValidPassword(_ input: String) -> Bool {
-    // Require at least 8 characters and one digit
+nonisolated func isValidPassword(_ input: String) -> Bool {
+    // Require at least 8 characters and one ASCII digit (0-9)
     input.count >= 8 && input.contains { $0.isASCII && $0.isNumber }
 }
 ```
+
+Die Regel prüft bewusst nur die ASCII-Ziffern 0 bis 9, deshalb steht
+`isASCII` vor `isNumber`. `isNumber` allein würde z. B. auch `½` oder die
+arabisch-indische Ziffer ١ akzeptieren.
+
+Neue App-Projekte in Xcode verwenden `MainActor` als Standard-Isolation.
+Damit wäre auch diese Funktion an den Main Thread gebunden, und der Aufruf
+aus den Tests würde eine Warnung oder einen Compilerfehler erzeugen.
+`nonisolated` hebt das für die Funktion auf. Das passt hier, weil sie nur
+einen Wert berechnet und nicht auf die Oberfläche zugreift.
 
 Der Test liegt in `PasswordTests.swift` im Unit-Test-Target. Statt
 `CounterApp` steht im Import der Modulname des eigenen App-Targets.

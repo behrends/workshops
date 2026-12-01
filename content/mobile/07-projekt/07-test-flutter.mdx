@@ -38,10 +38,12 @@ Die Funktion liegt in `lib/password.dart`:
 
 ```dart
 bool isValidPassword(String input) {
-  // Require at least 8 characters and one digit
+  // Require at least 8 characters and one ASCII digit (0-9)
   return input.length >= 8 && RegExp(r'[0-9]').hasMatch(input);
 }
 ```
+
+Die Regel prüft bewusst nur die ASCII-Ziffern 0 bis 9.
 
 Dazu erstellen wir `test/password_test.dart`. Die Beispiele gehen von einem
 Projekt aus, das mit `flutter create counter_app` angelegt wurde. Heißt das

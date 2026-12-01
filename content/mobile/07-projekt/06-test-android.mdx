@@ -51,10 +51,14 @@ Passwörtern wie bei React Native, diesmal in Kotlin:
 package com.example.myapp.util
 
 fun isValidPassword(input: String): Boolean {
-    // Require at least 8 characters and one digit
-    return input.length >= 8 && input.any { it.isDigit() }
+    // Require at least 8 characters and one ASCII digit (0-9)
+    return input.length >= 8 && input.any { it in '0'..'9' }
 }
 ```
+
+Die Regel prüft bewusst nur die ASCII-Ziffern 0 bis 9. `isDigit()` würde
+auch Ziffern aus anderen Schriften akzeptieren, z. B. die arabisch-indische
+Ziffer ١.
 
 Wenn diese Funktion in `app/src/main/.../util/Password.kt` liegt, dann erstellen
 wir im Ordner für lokale Tests eine Datei `app/src/test/.../util/PasswordTest.kt`:
@@ -70,12 +74,12 @@ class PasswordTest {
 
     @Test
     fun validPassword() {
-        assertTrue(isValidPassword("Password1"))
+        assertTrue(isValidPassword("Passwor1"))
     }
 
     @Test
     fun invalidPassword_tooShort() {
-        assertFalse(isValidPassword("Pass1"))
+        assertFalse(isValidPassword("Passwo1"))
     }
 
     @Test
@@ -84,6 +88,9 @@ class PasswordTest {
     }
 }
 ```
+
+Wie bei React Native prüfen die ersten beiden Tests die Mindestlänge direkt
+an der Grenze: `Passwor1` hat genau acht Zeichen, `Passwo1` nur sieben.
 
 Lokale Tests im Ordner `test` laufen direkt auf dem Rechner (in der JVM),
 also ohne Emulator oder Gerät.
@@ -103,8 +110,8 @@ Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
 und passende Tests generieren. Hierbei ist natürlich kritisch zu prüfen,
 ob die generierten Tests auch wirklich sinnvoll sind.
 
-Anders als `npm test` bei Jest läuft `./gradlew test` nicht im Watch-Modus,
-sondern endet nach dem Testlauf. Den Umweg über ein eigenes Watch-Skript
+Anders als das Expo-Skript `jest --watchAll` läuft `./gradlew test` nicht im
+Watch-Modus, sondern endet nach dem Testlauf. Den Umweg über ein eigenes Watch-Skript
 wie bei Jest braucht man hier also nicht.
 </Callout>
 
@@ -155,7 +162,7 @@ package com.example.myapp.ui.home
 
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule
 import org.junit.Test
@@ -180,6 +187,16 @@ Mit `setContent` wird die Komponente dargestellt. Über `composeTestRule`
 lassen sich anschließend Elemente finden (z. B. mit `onNodeWithText`) und
 prüfen, z. B. ob der Button sichtbar (`assertIsDisplayed`) und anklickbar
 (`assertHasClickAction`) ist.
+
+<Callout type="info">
+Das Beispiel verwendet die aktuelle Test-API aus dem Paket `junit4.v2`. Die
+ältere Funktion `androidx.compose.ui.test.junit4.createComposeRule` ist in
+neueren Compose-Versionen als veraltet markiert. In älteren Projekten gibt es
+das Paket `v2` noch nicht. Dann muss die Compose-BOM in
+`gradle/libs.versions.toml` aktualisiert werden. Neue Compose-Versionen
+brauchen ggf. auch ein neueres Android-Gradle-Plugin und eine neuere
+Gradle-Version, die Fehlermeldung beim Build nennt die nötige Version.
+</Callout>
 
 ### Test ausführen
 
@@ -239,8 +256,9 @@ Ausführen mit `maestro test .maestro/first-flow.yaml`.
 Im Emulator kann beobachtet werden, wie der UI-Test durchgeführt wird.
 
 Alle Skripte im Ordner werden mit `maestro test .maestro` ausgeführt. Mit
-`maestro test -c .maestro/first-flow.yaml` führt Maestro den Test bei jeder
-Änderung automatisch erneut aus („continuous flow“). Links zu Befehlen und Selektoren siehe
+`maestro test -c .maestro/first-flow.yaml` startet Maestro den Test automatisch
+neu, sobald die Flow-Datei gespeichert wird („continuous mode“). Änderungen am
+App-Code lösen keinen neuen Lauf aus. Links zu Befehlen und Selektoren siehe
 [Tests mit React Native](05-test-react-native#maestro-nutzen).
 
 ### Alternativen zu Maestro
@@ -299,7 +317,7 @@ import kotlin.test.assertTrue
 ### UI-Tests
 
 Compose Multiplatform verwendet statt `createComposeRule()` die Funktion
-`runComposeUiTest`. Dafür muss in `shared/build.gradle.kts` unter
+`runComposeUiTest` aus dem Paket `androidx.compose.ui.test.v2`. Dafür muss in `shared/build.gradle.kts` unter
 `commonTest.dependencies` die Bibliothek `org.jetbrains.compose.ui:ui-test`
 eingetragen werden, und zwar in derselben Version wie die übrigen
 Compose-Bibliotheken (Eintrag `composeMultiplatform` in
@@ -310,7 +328,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)

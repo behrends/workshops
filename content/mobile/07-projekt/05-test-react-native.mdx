@@ -81,6 +81,9 @@ export function isValidPassword(input: string): boolean {
 }
 ```
 
+Die Regel ist bewusst einfach gehalten: `\d` erkennt in JavaScript nur die
+ASCII-Ziffern 0 bis 9.
+
 Wenn diese Funktion in einer Datei `utils/password.ts` liegt, dann 
 erstellen wir eine Test-Datei `utils/password.test.ts` mit folgendem Inhalt:
 
@@ -88,13 +91,17 @@ erstellen wir eine Test-Datei `utils/password.test.ts` mit folgendem Inhalt:
 import { isValidPassword } from './password';
 
 test('valid password', () => {
-  expect(isValidPassword('Password1')).toBe(true);
+  expect(isValidPassword('Passwor1')).toBe(true);
 });
 
 test('invalid password', () => {
-  expect(isValidPassword('Passwd1')).toBe(false);
+  expect(isValidPassword('Passwo1')).toBe(false);
 });
 ```
+
+Die beiden Tests prüfen die Mindestlänge direkt an der Grenze: `Passwor1` hat
+genau acht Zeichen, `Passwo1` nur sieben. So fällt auch ein versehentliches
+`> 8` statt `>= 8` auf.
 
 Die Test-Datei kann in einem beliebigen Unterordner liegen, wobei oft ein
 Ordner namens `__tests__` verwendet wird. Solange die Dateien mit den Tests 
@@ -108,12 +115,12 @@ Mit `describe` können auch mehrere Tests gruppiert werden:
 import { isValidPassword } from './password';
 
 test('valid password', () => {
-  expect(isValidPassword('Password1')).toBe(true);
+  expect(isValidPassword('Passwor1')).toBe(true);
 });
 
 describe('invalid password', () => {
   test('invalid password - too short', () => {
-    expect(isValidPassword('Pass1')).toBe(false);
+    expect(isValidPassword('Passwo1')).toBe(false);
   });
 
   test('invalid password - no digit', () => {
@@ -132,8 +139,9 @@ Kommando können die Tests ausgeführt werden:
 npm test
 ```
 
-Jest startet damit im Watch-Modus und führt die Tests einmal direkt aus
-und jedes Mal, wenn eine Datei geändert wird.
+Mit dem Skript `jest --watchAll` aus der Expo-Anleitung startet Jest im
+Watch-Modus und führt die Tests einmal direkt aus und jedes Mal, wenn eine
+Datei geändert wird.
 
 <Callout type="info">
 Tipp: Mit KI-Tools lassen sich im Code zu testende Funktionen finden
@@ -143,15 +151,12 @@ ob die generierten Tests auch wirklich sinnvoll sind.
 Noch ein Tipp: KI-Agenten wollen die Tests zur Überprüfung des generierten
 Codes oft selbst ausführen. Dazu bietet es sich an, den Watch-Modus von
 Jest im Test-Skript-Eintrag von `package.json` zu deaktivieren, denn 
-sonst blockiert der Watch-Modus den weiteren Ablauf:
+sonst blockiert der Watch-Modus den weiteren Ablauf. Dazu im Block `scripts`
+der `package.json` die Zeile `"test"` ersetzen und `"test:watch"` ergänzen:
 
 ```json
-"scripts": {
-  // ...
-  "test": "jest",
-  "test:watch": "jest --watchAll"
-  // ...
-}
+"test": "jest",
+"test:watch": "jest --watchAll"
 ```
 
 Mit `npm run test:watch` kann der Watch-Modus weiterhin manuell gestartet werden.
@@ -283,6 +288,7 @@ in einer Datei `.maestro/first-flow.yaml` erstellt werden:
 appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
 ---
 - assertVisible: 'Todo hinzufügen'
+- assertNotVisible: 'Check out Maestro!'
 - tapOn: 'Todo hinzufügen'
 - inputText: 'Check out Maestro!'
 - pressKey: Enter
@@ -293,6 +299,11 @@ Mit `appId` wird die App Expo Go angesteuert (unter iOS `host.exp.Exponent`,
 unter Android `host.exp.exponent`). Damit dieses Skript funktioniert,
 sollte die zu testende App bereits in Expo Go gestartet sein.
 
+`assertNotVisible` prüft, dass das Todo vorher noch nicht existiert. Ohne
+diese Zeile würde der Test ab dem zweiten Lauf auch dann bestehen, wenn das
+Anlegen gar nicht funktioniert, weil das Todo vom ersten Lauf noch sichtbar
+ist. Vor jedem weiteren Lauf muss das Todo deshalb wieder gelöscht werden.
+
 Es ist auch möglich, mit folgendem Skript Expo Go zu starten und die passende
 App in Expo Go zu laden:
 
@@ -301,6 +312,7 @@ appId: host.exp.Exponent # iOS Expo Go (Android: host.exp.exponent)
 ---
 - openLink: 'exp://127.0.0.1:8081' # Replace with your Expo Go URL
 - assertVisible: 'Todo hinzufügen'
+- assertNotVisible: 'Check out Maestro!'
 - tapOn: 'Todo hinzufügen'
 - inputText: 'Check out Maestro!'
 - pressKey: Enter
@@ -315,8 +327,9 @@ Im Emulator/Simulator kann beobachtet werden, wie der UI-Test durchgeführt wird
 Sollten mehrere Skripte im Ordner `.maestro` liegen, dann können alle mit
 diesem Befehl ausgeführt werden: `maestro test .maestro`
 
-Maestro lässt sich in einem „continuous flow“ ausführen, sodass Änderungen
-an Test- oder Code-Dateien schneller und wiederholt überprüft werden können:
+Im „continuous mode“ (`-c`) startet Maestro den Test automatisch neu, sobald
+die Flow-Datei gespeichert wird. Das ist praktisch beim Schreiben eines neuen
+Tests. Änderungen am App-Code lösen dagegen keinen neuen Lauf aus.
 
 ```bash
 maestro test -c .maestro/first-flow.yaml
@@ -356,8 +369,8 @@ und bei KI-generiertem Code.
 
 Üblich ist, schnelle Prüfungen bei jedem Pull Request laufen zu lassen:
 `npx expo lint`, die Typprüfung mit `npx tsc --noEmit` sowie Unit- und
-Komponententests mit `npx jest --ci`. (`npm test` würde im Watch-Modus hängen
-bleiben, siehe oben.) Aufwändigere E2E-Tests, z. B. mit Maestro in der
+Komponententests mit `npx jest --ci`. (Mit dem Expo-Skript `jest --watchAll`
+würde `npm test` dort im Watch-Modus hängen bleiben, siehe oben.) Aufwändigere E2E-Tests, z. B. mit Maestro in der
 EAS-Cloud, laufen dagegen oft seltener, etwa vor einem Release.
 
 ## Nützliche Links zu Lernressourcen
