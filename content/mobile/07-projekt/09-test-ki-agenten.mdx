@@ -47,7 +47,7 @@ kann sie mit dem Testbefehl des jeweiligen Projekts ausführen.
 | Projekt | Vorhandene Tests ausführen |
 | --- | --- |
 | [React Native mit Expo](05-test-react-native#test-ausführen) | `npx jest --ci` führt die Jest-Tests einmalig aus. |
-| [Kotlin für Android](06-test-android#test-ausführen) und [KMP](06-test-android#tests-ausführen) | `./gradlew test` startet die lokalen Android-Tests. Im KMP-Projekt laufen die gemeinsamen Tests lokal mit `./gradlew :shared:testAndroidHostTest`. |
+| [Kotlin für Android](06-test-android#test-ausführen) und [KMP](06-test-android#tests-ausführen) | `./gradlew test` startet die lokalen Android-Tests. Im KMP-Projekt laufen die gemeinsamen Tests lokal mit `./gradlew :shared:testAndroidHostTest`, solange in `commonTest` keine UI-Tests liegen. |
 | [Flutter](07-test-flutter#test-ausführen) | `flutter test test/password_test.dart` prüft gezielt die Passwortregel. |
 | [Swift und SwiftUI](08-test-ios#tests-in-xcode-und-im-terminal-ausführen) | `xcodebuild test` startet die Tests, mit Scheme und Simulator wie auf der Swift-Seite. Mit `-only-testing:CounterAppTests` laufen nur die Unit-Tests. |
 
@@ -135,14 +135,17 @@ Logausschnitt, den Fehler nachzuvollziehen.
 ### Von der Exploration zum wiederholbaren Regressionstest
 
 Beim [Todo-Flow aus React Native](05-test-react-native#maestro-nutzen) prüft
-`assertNotVisible` vor der Eingabe, dass das Test-Todo noch fehlt, und
+`assertNotVisible` vor der Eingabe, dass das Test-Todo nicht zu sehen ist, und
 `assertVisible` nach dem Speichern, dass es erscheint. Vor dem
 nächsten Lauf entfernen wir das Test-Todo wieder. So kann ein Eintrag aus
 einem früheren Lauf keinen Erfolg vortäuschen.
 
 Mit Maestro MCP kann der Agent solche Schritte und Assertions in einen
 YAML-Flow schreiben und ausführen. [Argent E2E](https://argent.swmansion.com/e2e/)
-kann die interaktive Sitzung als YAML-Test aufzeichnen. Wir prüfen, ob die
+kann die interaktive Sitzung als YAML-Test aufzeichnen. Argent legt seine
+Tests unter `.argent/e2e/` ab und führt sie mit
+`argent e2e run .argent/e2e --recursive` aus, Maestro-Flows laufen wie gewohnt
+mit `maestro test .maestro`. Wir prüfen, ob die
 erzeugten Assertions zu unseren Anforderungen passen, und committen den Test
 ins Repository. Ein gewöhnlicher Maestro-Flow mit festen Schritten läuft
 danach in der CI ganz ohne Agent. Für wiederholbare Ergebnisse brauchen wir

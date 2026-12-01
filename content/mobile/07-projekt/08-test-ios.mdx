@@ -62,8 +62,8 @@ Die Regel prüft bewusst nur die ASCII-Ziffern 0 bis 9, deshalb steht
 `isASCII` vor `isNumber`. `isNumber` allein würde z. B. auch `½` oder die
 arabisch-indische Ziffer ١ akzeptieren.
 
-Neue App-Projekte in Xcode verwenden `MainActor` als Standard-Isolation.
-Damit wäre auch diese Funktion an den Hauptthread gebunden, und der Aufruf
+Seit Xcode 26 verwendet das App-Target neuer Projekte `MainActor` als
+Standard-Isolation. Damit wäre auch diese Funktion an den Hauptthread gebunden, und der Aufruf
 aus den Tests würde eine Warnung oder einen Compilerfehler erzeugen.
 `nonisolated` hebt das für die Funktion auf. Das passt hier, weil sie nur
 einen Wert berechnet und nicht auf die Oberfläche zugreift.

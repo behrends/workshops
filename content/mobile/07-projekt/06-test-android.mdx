@@ -162,6 +162,7 @@ package com.example.myapp.ui.home
 
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule
@@ -178,6 +179,7 @@ class HomeTest {
 
         composeTestRule.onNodeWithText("Test-Button")
             .assertIsDisplayed()
+            .assertIsEnabled()
             .assertHasClickAction()
     }
 }
@@ -185,8 +187,10 @@ class HomeTest {
 
 Mit `setContent` wird die Komponente dargestellt. Über `composeTestRule`
 lassen sich anschließend Elemente finden (z. B. mit `onNodeWithText`) und
-prüfen, z. B. ob der Button sichtbar (`assertIsDisplayed`) und anklickbar
-(`assertHasClickAction`) ist.
+prüfen: Der Button ist sichtbar (`assertIsDisplayed`), aktiv
+(`assertIsEnabled`) und hat eine Klickaktion (`assertHasClickAction`). Ob ein
+Klick auch das Richtige bewirkt, zeigt erst ein Test, der mit `performClick`
+klickt und danach das Ergebnis prüft.
 
 <Callout type="info">
 Das Beispiel verwendet die aktuelle Test-API aus dem Paket `junit4.v2`. Die
@@ -333,6 +337,7 @@ in `gradle/libs.versions.toml`). Der Button-Test von oben sieht dann so aus:
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
@@ -346,6 +351,7 @@ class HomeTest {
 
         onNodeWithText("Test-Button")
             .assertIsDisplayed()
+            .assertIsEnabled()
             .assertHasClickAction()
     }
 }

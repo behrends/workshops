@@ -297,7 +297,8 @@ Mit `appId` wird die App Expo Go angesteuert (unter iOS `host.exp.Exponent`,
 unter Android `host.exp.exponent`). Damit dieser Flow funktioniert,
 sollte die zu testende App bereits in Expo Go gestartet sein.
 
-`assertNotVisible` prüft, dass das Todo vorher noch nicht existiert. Ohne
+`assertNotVisible` prüft, dass das Todo vorher nicht auf dem Bildschirm zu
+sehen ist. Ohne
 diese Zeile würde der Test ab dem zweiten Lauf auch dann erfolgreich
 durchlaufen, wenn das Anlegen gar nicht funktioniert, weil das Todo vom ersten
 Lauf noch sichtbar ist. Vor jedem weiteren Lauf muss das Todo deshalb wieder

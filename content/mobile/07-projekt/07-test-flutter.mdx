@@ -104,8 +104,17 @@ Widget-Test und den anschließenden Integrationstest. Seit Flutter 3.50 ist
 `package:flutter/material.dart` offiziell als veraltet markiert. Material-Widgets
 kommen stattdessen aus dem Paket `material_ui`, das es seit Flutter 3.47 gibt.
 Neue Projekte importieren deshalb `package:material_ui/material_ui.dart`,
-ältere Projekte und Tutorials verwenden oft noch den alten Import. Wie sich
-ein bestehendes Projekt umstellen lässt, beschreibt der
+ältere Projekte und Tutorials verwenden oft noch den alten Import.
+
+In einem bestehenden Projekt muss das Paket zuerst hinzugefügt werden:
+
+```bash
+flutter pub add material_ui
+```
+
+Mit einer Flutter-Version vor 3.47 gibt es das Paket noch nicht. Dort bleibt
+es beim Import `package:flutter/material.dart`. Wie sich ein bestehendes
+Projekt vollständig umstellen lässt, beschreibt der
 [Migrationsleitfaden](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
 
 ```dart
