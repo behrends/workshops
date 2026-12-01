@@ -4,7 +4,8 @@ import { Callout } from 'nextra/components'
 
 Die verschiedenen Testarten und die Testpyramide sind auf der Seite
 [Tests mit React Native](05-test-react-native) beschrieben. Hier zeigen wir,
-wie das bei nativen Android-Apps mit Kotlin und Jetpack Compose aussieht:
+wie das bei nativen Android-Apps mit Kotlin und Jetpack Compose aussieht.
+Am Ende folgen die Besonderheiten für Kotlin Multiplatform (KMP).
 
 - Statische Analyse des Codes mit Android Lint
 - Unit-Tests für einzelne Kotlin-Funktionen
@@ -299,7 +300,9 @@ import kotlin.test.assertTrue
 Compose Multiplatform verwendet statt `createComposeRule()` die Funktion
 `runComposeUiTest`. Dafür muss in `shared/build.gradle.kts` unter
 `commonTest.dependencies` die Bibliothek `org.jetbrains.compose.ui:ui-test`
-eingetragen werden. Der Button-Test von oben sieht dann so aus:
+eingetragen werden, und zwar in derselben Version wie die übrigen
+Compose-Bibliotheken (Eintrag `composeMultiplatform` in
+`gradle/libs.versions.toml`). Der Button-Test von oben sieht dann so aus:
 
 ```kotlin
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -333,8 +336,12 @@ nötig.
 - Nur Android (lokal, ohne Emulator): `./gradlew :shared:testAndroidHostTest`
 - Nur iOS (im Simulator, nur auf macOS): `./gradlew :shared:iosSimulatorArm64Test`
 
-UI-Tests mit `runComposeUiTest` laufen unter iOS im Simulator. Unter Android
-laufen sie nicht als lokaler Test, sondern nur auf einem Emulator oder Gerät.
+UI-Tests mit `runComposeUiTest` in `commonTest` laufen unter iOS im Simulator,
+unter Android aber nicht als lokaler Test. Sobald ein solcher Test vorhanden
+ist, schlagen `allTests` und `testAndroidHostTest` deshalb fehl. Für Android
+braucht es eine zusätzliche Einrichtung in den Gradle-Dateien (siehe
+Compose-Doku unten). Dann laufen die UI-Tests mit
+`./gradlew :shared:connectedAndroidTest` auf einem Emulator oder Gerät.
 
 ### Statische Analyse und Maestro
 
