@@ -342,6 +342,22 @@ Ein neuerer, KI-gestützter Open-Source-Ansatz für Web und Mobile ist [e2e](htt
 - Performance-Tests
 - Accessibility-Tests
 
+## Tests in der CI (Continuous Integration)
+
+Am meisten bringen automatisierte Tests, wenn sie bei jedem Push oder Pull
+Request automatisch ausgeführt werden. Das nennt man **Continuous Integration
+(CI)**, z. B. mit [GitHub Actions](https://docs.github.com/de/actions) oder
+[EAS Workflows](https://docs.expo.dev/eas/workflows/get-started/). So fallen
+Fehler auf, bevor Änderungen in den `main`-Branch kommen, auch in Teilen der
+App, die vorher schon funktioniert haben. Das hilft besonders bei Teamarbeit
+und bei KI-generiertem Code.
+
+Üblich ist, schnelle Prüfungen bei jedem Pull Request laufen zu lassen:
+`npx expo lint`, die Typprüfung mit `npx tsc --noEmit` sowie Unit- und
+Komponententests mit `npx jest --ci`. (`npm test` würde im Watch-Modus hängen
+bleiben, siehe oben.) Aufwändigere E2E-Tests, z. B. mit Maestro in der
+EAS-Cloud, laufen dagegen oft seltener, etwa vor einem Release.
+
 ## Nützliche Links zu Lernressourcen
 
 - Allgemeine Infos zu Testing in React Native: https://reactnative.dev/docs/testing-overview

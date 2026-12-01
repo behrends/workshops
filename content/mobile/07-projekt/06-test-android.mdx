@@ -262,6 +262,20 @@ deterministischen Tests kombiniert.
 - Performance-Tests (z. B. mit Macrobenchmark)
 - Accessibility-Tests
 
+## Tests in der CI (Continuous Integration)
+
+Am meisten bringen automatisierte Tests, wenn sie bei jedem Push oder Pull
+Request automatisch ausgeführt werden. Das nennt man **Continuous Integration
+(CI)**, z. B. mit [GitHub Actions](https://docs.github.com/de/actions). So
+fallen Fehler auf, bevor Änderungen in den `main`-Branch kommen, auch in
+Teilen der App, die vorher schon funktioniert haben. Das hilft besonders bei
+Teamarbeit und bei KI-generiertem Code.
+
+Üblich ist, schnelle Prüfungen mit `./gradlew lint test` bei jedem Pull
+Request laufen zu lassen, da sie ohne Emulator auskommen. Instrumentierte
+Tests und E2E-Tests mit Maestro sind aufwändiger und laufen oft seltener,
+z. B. auf `main` oder vor Releases.
+
 ## Nützliche Links zu Lernressourcen
 
 - Überblick zu Testarten in der Android-Dokumentation: 
