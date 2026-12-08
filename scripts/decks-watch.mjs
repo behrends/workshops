@@ -120,7 +120,7 @@ const heartbeat = setInterval(() => {
 
 const watcher = chokidar.watch(WATCH_PATHS, {
   ignoreInitial: true,
-  ignored: ['**/.DS_Store'],
+  ignored: (filePath) => path.basename(filePath) === '.DS_Store',
 });
 
 watcher.on('add', (filePath) => handleChange('add', filePath));
