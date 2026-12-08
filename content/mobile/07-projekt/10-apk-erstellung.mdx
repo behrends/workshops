@@ -23,6 +23,22 @@ Alternativ im Terminal im Projektverzeichnis:
 - `./gradlew installDebug` baut die APK und installiert sie auf dem
   angeschlossenen Gerät bzw. Emulator.
 
+## Kotlin Multiplatform
+
+Für die Android-App gilt dasselbe wie bei einer nativen Android-App, nur
+heißt das App-Modul `androidApp` statt `app`:
+
+- In Android Studio wie oben über _Build_ &rarr; _Generate App Bundles or
+  APKs_ &rarr; _Generate APKs_.
+- Im Terminal im Projektverzeichnis `./gradlew :androidApp:assembleDebug`
+  bzw. `./gradlew :androidApp:installDebug` (unter Windows in PowerShell:
+  `.\gradlew ...`).
+- Die APK-Datei liegt unter
+  `androidApp/build/outputs/apk/debug/androidApp-debug.apk`.
+
+Die Debug-APK enthält den kompletten Code (auch aus `shared`) und läuft
+ohne Entwicklungsserver.
+
 ## React Native mit Expo
 
 Für die Entwicklung reicht in der Regel Expo Go. Für die Abgabe wird aber
