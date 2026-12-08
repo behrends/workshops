@@ -99,6 +99,50 @@ Hinweise:
   Änderung an der `package.json` vor dem Commit zurücknehmen
   (`git restore package.json`).
 
+#### APK verkleinern
+
+Die Release-APK ist oft recht groß, weil sie den nativen Code für alle
+vier Prozessorarchitekturen enthält (`armeabi-v7a`, `arm64-v8a`, `x86`,
+`x86_64`). Mit dem Config-Plugin `expo-build-properties` lässt sich die
+APK deutlich verkleinern:
+
+- Plugin installieren: `npx expo install expo-build-properties`
+- In `app.json` im Array `plugins` (unter `expo`) folgenden Eintrag
+  ergänzen:
+  ```json
+  [
+    "expo-build-properties",
+    {
+      "android": {
+        "buildArchs": ["arm64-v8a"],
+        "enableMinifyInReleaseBuilds": true,
+        "enableShrinkResourcesInReleaseBuilds": true
+      }
+    }
+  ]
+  ```
+- Danach mit `npx expo prebuild` den Ordner `android/` neu erzeugen und
+  die APK wie oben neu bauen.
+
+Bedeutung der Einstellungen:
+
+- `buildArchs`: Nur nativer Code für `arm64-v8a` wird eingebunden. Das
+  reicht für praktisch alle aktuellen Android-Geräte und für den Emulator
+  auf Macs mit Apple Silicon.
+- `enableMinifyInReleaseBuilds`: Der Java/Kotlin-Code wird verkleinert und
+  nicht verwendeter Code entfernt.
+- `enableShrinkResourcesInReleaseBuilds`: Nicht verwendete Ressourcen
+  (z.B. Bilder) werden entfernt.
+
+<Callout type="warning">
+Der Emulator auf Windows- und Intel-Rechnern verwendet in der Regel die
+Architektur `x86_64`. Eine APK nur mit `arm64-v8a` läuft dort je nach
+System-Image gar nicht oder nicht zuverlässig. Für Tests im Emulator
+`"x86_64"` zusätzlich in `buildArchs` eintragen. Falls die App nach dem Verkleinern abstürzt, die Optionen
+`enableMinifyInReleaseBuilds` und `enableShrinkResourcesInReleaseBuilds`
+wieder entfernen.
+</Callout>
+
 ### In der Cloud mit EAS Build (Alternative)
 
 Mit den Command-Line-Tools der Expo Application Services (EAS) kann die
@@ -124,7 +168,9 @@ Build nicht klappt oder kein Android SDK installiert ist. Vorgehen:
   }
   ```
   Dabei entsteht eine Release-APK, die mit einem von EAS verwalteten
-  Schlüssel signiert wird.
+  Schlüssel signiert wird. Die Einstellungen aus
+  [APK verkleinern](#apk-verkleinern) in `app.json` gelten auch für
+  EAS Build.
 - Im Projektverzeichnis die APK-Datei in der EAS-Cloud bauen:
   - `eas build --platform android --profile preview-apk` (die Vorschläge
     bestätigen, z.B. das Erzeugen eines neuen Android-Keystores)
@@ -163,10 +209,16 @@ Mehr Infos: https://docs.flutter.dev/deployment/android
 ## APK auf einem Gerät installieren
 
 - Per USB (USB-Debugging aktiviert) oder im Emulator:
-  `adb install pfad/zur/datei.apk`
+  `adb install pfad/zur/datei.apk`. Das Programm `adb` liegt im Android
+  SDK im Ordner `platform-tools` und ist nicht immer im `PATH`
+  eingetragen.
 - Alternativ die APK-Datei auf das Gerät kopieren (z.B. per Download oder
   Cloud-Speicher) und dort öffnen. Dafür muss die Installation aus
   unbekannten Quellen für die verwendete App (z.B. Browser oder Dateimanager)
   erlaubt werden.
 - Beim Emulator kann die APK-Datei auch einfach per Drag & Drop in das
   Emulatorfenster gezogen werden.
+- Ist die App bereits mit einem anderen Schlüssel signiert installiert
+  (z.B. ein lokaler Build und danach eine APK von EAS), schlägt die
+  Installation fehl (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Dann die
+  vorhandene App zuerst deinstallieren.
