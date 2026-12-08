@@ -68,6 +68,11 @@ Hinweise:
 
 - Der Ordner `android/` wird generiert und steht in neuen Projekten
   automatisch in `.gitignore`. Er muss nicht versioniert werden.
+- In `app.json` steht die Konfiguration der App, aus der `prebuild` das
+  native Projekt erzeugt, z.B. App-Name (`name`), Version (`version`),
+  Icon (`icon`) und Paketname (`android.package`, z.B.
+  `com.beispiel.meineapp`). Fehlt der Paketname, fragt `prebuild` danach
+  und trägt ihn in `app.json` ein.
 - Nach Änderungen an `app.json` oder an Abhängigkeiten mit nativem Code
   `npx expo prebuild` erneut ausführen. Der Ordner `android/` wird dabei
   komplett neu erzeugt, eigene Änderungen darin gehen verloren.
